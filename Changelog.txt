@@ -1,0 +1,6 @@
+KoolCenter DDNSync Changelog
+============================
+0.1.0
+    - 首个版本：Zig 内核、Cloudflare 动态解析、IPv4/IPv6、Webhook 通知与 koolcenter 软件中心页面
+    - 新增 DNS 条目编辑、凭据掩码回填、服务启停、进程守护、立即更新与日志弹窗
+    - 提供 aarch64 与 armv7 两个静态内核二进制

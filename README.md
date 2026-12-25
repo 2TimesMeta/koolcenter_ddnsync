@@ -1,0 +1,169 @@
+# KoolCenter DDNSync
+
+KoolCenter 软件中心的 **DDNSync** 插件。它把独立的 Zig 动态域名解析内核封装成可在路由器 Web 界面里安装、配置、启停和查看日志的插件。
+
+- 后端源码仓库：[ddnsync](https://github.com/2TimesMeta/ddnsync)（与插件分开维护）
+- 当前版本：`0.1.0`（P0）
+- 当前已接入的服务商：Cloudflare
+- 许可证：MIT
+
+## 功能
+
+- 自动获取公网 IPv4 / IPv6：支持网卡、HTTP(S) URL、命令输出三种方式。
+- Cloudflare 解析：API Token 或 Global API Key（邮箱 + Key）认证，自动查询 Zone，也可手动填写 `zone_id`。
+- 在一个界面中维护多个 DNS 条目，每个条目可同时配置 IPv4 与 IPv6 域名。
+- 配置热重载：保存后通知正在运行的内核重新加载，无需手动重启。
+- Webhook 通知：支持占位符、自定义请求头、GET / POST；记录更新成功或连续失败达到第 3 次时发送。
+- 一键启停与立即更新；实时显示内核运行状态、PID、条目状态与最近检查时间。
+- 进程守护：可选用 `perp` 守护内核，异常退出后自动拉起。
+- 插件日志弹窗：支持手动刷新和复制。
+- 适配 ASUSWRT / ROG / TUF / 天选 / 灵耀主题，并自动检测浅色界面。
+
+## 当前限制
+
+- 当前只实现了 **Cloudflare**。阿里云、腾讯云、DNSPod、华为云、百度云以及后续服务商尚未接入，接入计划见后端仓库的路线图。
+- 后端版本 `0.1.0` 尚未实现跳过证书校验、绑定指定 HTTP 出口网卡、自定义 IPv6 提取正则、可配置 HTTP 超时和日志自动轮转。
+- 内核、安装、配置和启停/进程守护链路已在 TX-AX6000（MTK 平台，aarch64）上实机验证；页面使用路由器同版本 CSS/JS 与本地模拟 `_api` 完成了交互测试。其他平台由 `.valid` 声明并包含对应架构的二进制，但尚未逐一实机验证。
+- 插件界面和配置模型只支持配置版本 `1`。
+
+## 适配平台
+
+- KoolCenter 梅林改 / 官改固件的 `hnd`、`mtk`、`qca`、`ipq32`、`ipq64` 平台。
+- 内核使用 Zig 编译为静态 musl 二进制，同时包含：
+  - `bin64/ddnsync`：`aarch64-linux-musl`
+  - `bin32/ddnsync`：`arm-linux-musleabihf`
+- `install.sh` 根据 `uname -m` 选择二进制：
+  - `aarch64` / `arm64` → `bin64/ddnsync`
+  - `armv7l` / `armv7` / `arm` → `bin32/ddnsync`
+
+## 安装
+
+从仓库根目录手工生成离线安装包：
+
+```sh
+tar -czf ddnsync.tar.gz ddnsync
+```
+
+然后进入路由器的 **软件中心 → 离线安装**，上传 `ddnsync.tar.gz`。安装完成后进入 **软件中心 → DDNSync**。
+
+安装脚本会：
+
+1. 停掉旧的 DDNSync 进程（如果已存在且启用）；
+2. 按 CPU 架构复制二进制到 `/koolshare/bin/ddnsync`；
+3. 复制脚本、页面和图标；
+4. 创建 `/koolshare/configs/ddnsync` 并在需要时初始化默认配置；
+5. 创建 `S99ddnsync.sh` / `N99ddnsync.sh` 开机自启软链；
+6. 写入 dbus 元数据。升级时保留原有的启用状态、守护设置和配置，并在原本启用的情况下自动重新启动。
+
+> 离线安装不会修改 `config.json.js` 中的 `md5`。本项目当前没有发布在线索引包；`config.json.js` 的 `md5` 仍是占位符 `xxx`，需要走在线软件中心/Releases 发布时再按发布流程生成。
+
+卸载可在软件中心操作，或执行：
+
+```sh
+sh /koolshare/scripts/uninstall_ddnsync.sh
+```
+
+卸载会删除插件文件、脚本、图标、数据库键和 `/koolshare/configs/ddnsync`，因此配置会被一并删除。
+
+## 使用
+
+### 1. 配置 Cloudflare
+
+1. 在 Cloudflare 创建 API Token，至少授予目标 Zone 的 `Zone.DNS:Edit`；如果希望自动发现 Zone，再授予 `Zone:Read`。也可以改用账户邮箱 + Global API Key。
+2. 在页面中点击 **添加条目**，选择 `Cloudflare`，填写凭据。
+3. 填入该条目代理的域名；同一个条目可以同时维护 IPv4 与 IPv6 域名。
+4. 选择获取 IP 的方式：
+   - 网卡：从指定网卡读取公网地址；
+   - URL：请求一个返回公网 IP 的地址；
+   - 命令：执行命令并从输出中提取 IP。
+5. 设置 TTL：`0` 表示服务商默认值，或填写 `60–86400` 秒。
+6. 点击 **确定** 回到页面，再点击 **保存配置**。条目会由后端自动分配 ID，内核随后热重载。
+
+密钥只会以 `********` 的形式从后端返回给页面；保持原样保存会沿用旧密钥，清空后保存会删除对应密钥。
+
+### 2. 启用服务
+
+打开 **启用服务** 开关。插件通过 dbus + `_api` 调用 `ddnsync_config.sh web_submit`，再用 `start-stop-daemon` 或 `perp` 启动 `/koolshare/bin/ddnsync run`。
+
+- **进程守护** 开关控制是否使用 `perp`。启用后，内核异常退出会被自动拉起。
+- 有未保存的配置修改时，开启服务或切换守护模式会先询问是否继续；服务将使用上次保存的配置。
+- **立即更新** 会通过控制面通知内核立刻执行一轮检测，不会修改插件配置。
+- **插件日志** 打开日志弹窗，可查看脚本启停过程。保存配置、启动/停止服务、立即更新等操作都会显示结果。
+
+### 3. 状态与日志
+
+- 顶部状态卡片显示内核是否运行、PID、启动时间、DNS 条目数、解析项数量、检测间隔和最近检查时间。
+- 每个 DNS 条目分别显示 IPv4 与 IPv6 的当前 IP、获取方式、域名和最近一次检查结果。
+- 插件日志位于 `/tmp/upload/ddnsync_log.txt`，页面通过 `/_temp/ddnsync_log.txt` 读取。
+- 内核自身的运行日志也写入同一个 log 文件。
+
+## 路径
+
+| 路径 | 说明 |
+| --- | --- |
+| `/koolshare/bin/ddnsync` | Zig 内核二进制 |
+| `/koolshare/scripts/ddnsync_config.sh` | 启停、守护、dbus 与 `_api` 桥接脚本 |
+| `/koolshare/webs/Module_ddnsync.asp` | 软件中心页面 |
+| `/koolshare/res/icon-ddnsync.png` | 插件图标 |
+| `/koolshare/configs/ddnsync/config.json` | 内核配置（`0600`） |
+| `/tmp/ddnsync_rt` | 运行时目录（状态文件、控制 socket、临时配置） |
+| `/tmp/upload/ddnsync_log.txt` | 插件/内核日志 |
+| `/koolshare/perp/ddnsync` | 开启进程守护时由 perp 使用的目录 |
+
+内核不监听 TCP / UDP 端口，也不提供内置 WebUI；配置与状态只通过本地页面和 Unix domain socket 暴露。
+
+## 开发与目录结构
+
+```text
+.
+├── Changelog.txt
+├── LICENSE
+├── README.md
+├── build.py                 # 软件中心通用打包脚本（当前发布流程不依赖它）
+├── config.json.js           # 软件中心索引元数据（md5 仍为占位符）
+├── ddnsync/                 # 插件本体，安装时落到 /koolshare
+│   ├── .valid               # 平台白名单：hnd / mtk / qca / ipq32 / ipq64
+│   ├── bin64/ddnsync        # aarch64 静态二进制
+│   ├── bin32/ddnsync        # armv7 静态二进制
+│   ├── install.sh
+│   ├── uninstall.sh
+│   ├── res/icon-ddnsync.png
+│   ├── scripts/ddnsync_config.sh
+│   ├── webs/Module_ddnsync.asp
+│   └── version
+└── version                  # 仓库版本号
+```
+
+### 更新内核
+
+在 `ddnsync` 仓库执行 `scripts/build.sh`，然后把两个产物分别复制到：
+
+```text
+ddnsync/bin64/ddnsync  <- dist/aarch64-linux-musl/bin/ddnsync
+ddnsync/bin32/ddnsync  <- dist/arm-linux-musleabihf/bin/ddnsync
+```
+
+插件安装脚本不需要编译，二进制已经是静态链接且去除了符号。
+
+### 调试接口
+
+页面使用与 koolcenter 其他插件相同的接口：
+
+```text
+GET  /_api/ddnsync_                        读取 ddnsync_* dbus 值
+POST /_api/   {"method":"ddnsync_config.sh","params":[<命令>, ...],"fields":{...}}
+GET  /_temp/ddnsync_log.txt                读取 /tmp/upload/ddnsync_log.txt
+```
+
+`web_submit` 会使用 `fields` 写入 `ddnsync_enable` 与 `ddnsync_watchdog`；配置本身通过 `config_set_b64` 以 base64url 形式的 JSON 传递。
+
+## 安全说明
+
+- 配置文件和控制 socket 仅 root 可读写。
+- 页面展示密钥时始终使用掩码；请勿在不可信的设备上打开插件页面。
+- Webhook 的请求头会以明文保存在配置文件中，请注意文件与备份的访问权限。
+- Cloudflare API Token 建议只授予目标 Zone 的最小权限。
+
+## 许可证
+
+[MIT](LICENSE)
