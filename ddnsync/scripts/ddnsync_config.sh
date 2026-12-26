@@ -266,6 +266,51 @@ web_main(){
 				printf '%s' "${raw}" | tr '_-' '/+' | base64 -d > "${tmp}" 2>/dev/null
 				save_config_tmp "${tmp}"
 				;;
+		webhook_test)
+			# 页面发送 base64url 的 {url, body, headers}，只执行一次测试发送，不保存配置
+			umask 077
+			mkdir -p "${RT_DIR}"
+			local tmp="${RT_DIR}/webhook.test.$$.json"
+			local raw="${arg}"
+			local mod=$(( ${#raw} % 4 ))
+			if [ "${mod}" -eq 2 ]; then
+				raw="${raw}=="
+			elif [ "${mod}" -eq 3 ]; then
+				raw="${raw}="
+			fi
+			printf '%s' "${raw}" | tr '_-' '/+' | base64 -d > "${tmp}" 2>/dev/null
+			if [ ! -s "${tmp}" ]; then
+				rm -f "${tmp}"
+				http_response_json '{"ok":false,"code":"InvalidWebhookTestPayload","error":"Webhook 测试参数无效"}'
+			else
+				local out rc timeout_mode="none"
+				# BusyBox timeout 使用 -t，GNU/coreutils timeout 使用位置参数；都不存在时直接执行
+				if timeout -t 1 true >/dev/null 2>&1; then
+					timeout_mode="busybox"
+				elif timeout 1 true >/dev/null 2>&1; then
+					timeout_mode="gnu"
+				fi
+				case "${timeout_mode}" in
+					busybox)
+						out=$(timeout -t 20 "${BIN}" webhook test --file "${tmp}" 2>/dev/null)
+						rc=$?
+						;;
+					gnu)
+						out=$(timeout 20 "${BIN}" webhook test --file "${tmp}" 2>/dev/null)
+						rc=$?
+						;;
+					*)
+						out=$("${BIN}" webhook test --file "${tmp}" 2>/dev/null)
+						rc=$?
+						;;
+				esac
+				rm -f "${tmp}"
+				if [ -z "${out}" ] && { [ "${rc}" -eq 124 ] || [ "${rc}" -eq 143 ] || [ "${rc}" -eq 137 ]; }; then
+					out='{"ok":false,"code":"WebhookTestTimeout","error":"Webhook 测试超过 20 秒未返回"}'
+				fi
+				http_response_json "$(json_from "${out}" 'Webhook 测试失败')"
+			fi
+			;;
 		update_now)
 			http_response_json "$(ctl_json update '立即更新请求失败')"
 			;;
@@ -304,7 +349,7 @@ case $1 in
 esac
 
 case $2 in
-	web_submit|status|version|core_status|providers|interfaces|config_get|config_set|config_set_b64|update_now|reload|clear_log)
+	web_submit|status|version|core_status|providers|interfaces|config_get|config_set|config_set_b64|webhook_test|update_now|reload|clear_log)
 		web_main "$@"
 		;;
 esac

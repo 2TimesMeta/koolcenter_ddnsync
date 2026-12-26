@@ -16,7 +16,7 @@ KoolCenter 软件中心的 **DDNSync** 插件。它把独立的 Zig 动态域名
 - 在一个界面中维护多个 DNS 条目，每个条目可同时配置 IPv4 与 IPv6 域名。
 - 设置页面拆分为基础设置、DNS 解析、Webhook 三个独立标签页，支持方向键与 Home/End 切换；切换标签页保留未保存内容，保存校验失败时自动定位到出错的标签页。
 - 配置热重载：保存后通知正在运行的内核重新加载，无需手动重启。
-- Webhook 通知：支持占位符、自定义请求头、GET / POST；记录更新成功或连续失败达到第 3 次时发送。
+- Webhook 通知：支持占位符、自定义请求头、GET / POST；记录更新成功或连续失败达到第 3 次时发送；页面可在保存前测试当前 Webhook，并显示 HTTP 状态与耗时。
 - 一键启停与立即更新；实时显示内核运行状态、PID、条目状态与最近检查时间。
 - 进程守护：可选用 `perp` 守护内核，异常退出后自动拉起。
 - 插件日志弹窗：支持手动刷新和复制。
@@ -127,6 +127,14 @@ sh /koolshare/scripts/uninstall_ddnsync.sh
 - 插件日志位于 `/tmp/upload/ddnsync_log.txt`，页面通过 `/_temp/ddnsync_log.txt` 读取。
 - 内核自身的运行日志也写入同一个 log 文件。
 
+### 4. Webhook 测试
+
+在 **Webhook** 标签页填写 URL、正文和请求头后，点击 **测试 Webhook**。测试会使用当前表单内容（包括尚未保存的修改）发送一条示例通知，不会保存配置，也不会影响运行中的内核。
+
+- 占位符使用文档保留示例值：IPv4 `203.0.113.10`、IPv6 `2001:db8::10`、域名 `test.example.com`、结果 `成功`；`#{timestamp}` 为当前时间。
+- 成功时显示 HTTP 状态、HTTP 方法与耗时；非 2xx 状态码、网络错误或超过 20 秒未返回都会显示失败原因。
+- 测试仅验证 Webhook 地址、请求头与模板，不会执行 DNS 更新。
+
 ## 路径
 
 | 路径 | 说明 |
@@ -185,9 +193,9 @@ POST /_api/   {"method":"ddnsync_config.sh","params":[<命令>, ...],"fields":{.
 GET  /_temp/ddnsync_log.txt                读取 /tmp/upload/ddnsync_log.txt
 ```
 
-`web_submit` 会使用 `fields` 写入 `ddnsync_enable` 与 `ddnsync_watchdog`；配置本身通过 `config_set_b64` 以 base64url 形式的 JSON 传递。
+`web_submit` 会使用 `fields` 写入 `ddnsync_enable` 与 `ddnsync_watchdog`；配置本身通过 `config_set_b64` 以 base64url 形式的 JSON 传递。Webhook 测试使用 `webhook_test`，参数为 base64url 编码的 `{url, body, headers}`，不会保存配置。
 
-真实 KoolCenter 的 `_api` 会把脚本返回值直接拼进 `{"result":"..."}`，但不会转义其中的双引号。因此 `ddnsync_config.sh` 对 `providers`、`interfaces`、`config_get`、`core_status`、`config_set*`、`update_now`、`reload` 和 `clear_log` 的 JSON 响应使用 `B64JSON:` 前缀的 Base64 文本返回，页面解码后再解析；`version`、`status` 和 `web_submit` 仍返回纯文本或请求 ID。
+真实 KoolCenter 的 `_api` 会把脚本返回值直接拼进 `{"result":"..."}`，但不会转义其中的双引号。因此 `ddnsync_config.sh` 对 `providers`、`interfaces`、`config_get`、`core_status`、`config_set*`、`webhook_test`、`update_now`、`reload` 和 `clear_log` 的 JSON 响应使用 `B64JSON:` 前缀的 Base64 文本返回，页面解码后再解析；`version`、`status` 和 `web_submit` 仍返回纯文本或请求 ID。
 
 ## 安全说明
 

@@ -46,12 +46,12 @@
 	--mc-input-bg: rgba(15, 22, 26, 0.68);
 	--mc-input-border: rgba(255, 255, 255, 0.2);
 	--mc-input-text: #f8fafc;
-	--mc-ok: #86d6ff;
-	--mc-ok-soft: rgba(76, 181, 255, 0.16);
-	--mc-warn: #ffd38a;
-	--mc-warn-soft: rgba(240, 173, 78, 0.15);
-	--mc-err: #ef4444;
-	--mc-err-soft: rgba(239, 68, 68, 0.16);
+	--mc-ok: var(--mc-accent);
+	--mc-ok-soft: var(--mc-accent-soft);
+	--mc-warn: var(--mc-accent);
+	--mc-warn-soft: var(--mc-accent-soft);
+	--mc-err: var(--mc-accent);
+	--mc-err-soft: var(--mc-accent-soft);
 	--mc-shadow: 0 2px 10px rgba(0, 0, 0, 0.18);
 	--mc-tool-fill: #92d6ff;
 	--mc-modal-bg: #263238;
@@ -90,8 +90,6 @@
 	--mc-input-bg: rgba(12, 12, 15, 0.85);
 	--mc-input-border: rgba(255, 255, 255, 0.18);
 	--mc-input-text: #ffffff;
-	--mc-ok: #ff8a8a;
-	--mc-ok-soft: rgba(255, 53, 53, 0.15);
 	--mc-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 	--mc-tool-fill: #bd2335;
 	--mc-modal-bg: #18181c;
@@ -128,8 +126,6 @@
 	--mc-input-bg: rgba(10, 14, 18, 0.82);
 	--mc-input-border: rgba(46, 217, 195, 0.30);
 	--mc-input-text: #f5fbfb;
-	--mc-ok: #56e4b4;
-	--mc-ok-soft: rgba(46, 217, 195, 0.16);
 	--mc-shadow: 0 2px 12px rgba(0, 0, 0, 0.30);
 	--mc-tool-fill: #5fe3ce;
 	--mc-modal-bg: #131a20;
@@ -167,8 +163,6 @@
 	--mc-input-bg: rgba(18, 18, 20, 0.90);
 	--mc-input-border: rgba(255, 255, 255, 0.18);
 	--mc-input-text: #ffffff;
-	--mc-ok: #ffc266;
-	--mc-ok-soft: rgba(255, 158, 27, 0.15);
 	--mc-shadow: 0 2px 12px rgba(0, 0, 0, 0.36);
 	--mc-tool-fill: #ffc265;
 	--mc-modal-bg: #1c1c1d;
@@ -203,8 +197,6 @@
 	--mc-input-bg: #ffffff;
 	--mc-input-border: #cbd5e1;
 	--mc-input-text: #0f172a;
-	--mc-ok: #006ce1;
-	--mc-ok-soft: rgba(0, 108, 225, 0.12);
 	--mc-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
 	--mc-tool-fill: #0062ca;
 	--mc-modal-bg: #ffffff;
@@ -409,8 +401,8 @@
 	white-space: nowrap;
 }
 .mc-status-pill.is-running { background: var(--mc-ok-soft); border-color: var(--mc-accent-border); color: var(--mc-ok); }
-.mc-status-pill.is-warn { background: var(--mc-warn-soft); border-color: rgba(245, 158, 11, 0.28); color: var(--mc-warn); }
-.mc-status-pill.is-error { background: var(--mc-err-soft); border-color: rgba(239, 68, 68, 0.28); color: var(--mc-err); }
+.mc-status-pill.is-warn { background: var(--mc-warn-soft); border-color: var(--mc-accent-border); color: var(--mc-warn); }
+.mc-status-pill.is-error { background: var(--mc-err-soft); border-color: var(--mc-accent-border); color: var(--mc-err); }
 .mc-status-pill.is-pending { color: var(--mc-link); }
 .mc-dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b !important; flex-shrink: 0; transition: all 0.25s ease; }
 .mc-dot.running { background: var(--mc-ok) !important; }
@@ -636,7 +628,7 @@
 .mc-geo-row .mc-inline-row { justify-content: flex-end; }
 #app .mc-wrap .mc-geo-row .mc-select { width: 210px; }
 .mc-setting-list textarea { display: block; }
-#clashconfig.mc-upload-native, #clashbinary.mc-upload-native, #clashdata.mc-upload-native, #mcCustomRuleFile.mc-upload-native {
+#clashconfig.mc-upload-native, #clashbinary.mc-upload-native, #clashdata.mc-upload-native, #mcRuleTemplateFile.mc-upload-native {
 	position: absolute;
 	width: 1px;
 	height: 1px;
@@ -655,14 +647,8 @@
 .mc-upload-submit { flex: 0 0 auto; min-width: 108px; }
 .mc-upload-file { flex: 1 1 120px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--mc-subtext); font-size: 12px; line-height: 1.5; }
 .mc-upload-file.is-selected { color: var(--mc-text); }
-.mc-upload-status { display: block; font-size: 12px; line-height: 1.6; color: var(--mc-subtext); overflow-wrap: anywhere; }
-.mc-upload-status:empty { display: none; }
-.mc-upload-status.is-info { color: var(--mc-accent); }
-.mc-upload-status.is-ok { color: var(--mc-ok); }
-.mc-upload-status.is-error { color: var(--mc-err); }
-.mc-upload-status.is-busy { color: var(--mc-warn); }
 .mc-upload-box .mc-btn[disabled] { opacity: .55; cursor: not-allowed; }
-#mc_custom_rule_row .mc-setting-ctrl { max-width: 400px; min-width: 0; }
+#mc_rule_template_row .mc-setting-ctrl { max-width: 400px; min-width: 0; }
 .mc-inline-status { color: var(--mc-accent); font-size: 12px; font-weight: 400; }
 .mc-val-wrap { display: inline-flex; align-items: center; gap: 6px; }
 .mc-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--mc-border); border-radius: var(--mc-radius-sm); background: rgba(255,255,255,.07); color: var(--mc-text); cursor: pointer; transition: background .18s, color .18s, border-color .18s; }
@@ -1267,6 +1253,7 @@
 .ds-panel-intro { flex: 1 1 260px; min-width: 0; }
 .ds-panel-title { color: var(--mc-text); font-size: 13px; font-weight: 700; line-height: 1.5; }
 .ds-panel-desc { margin-top: 2px; color: var(--mc-subtext); font-size: 12px; line-height: 1.55; }
+.ds-panel-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .ds-empty {
 	padding: 24px 14px;
@@ -1624,7 +1611,10 @@
 																<div class="ds-panel-title">通知内容</div>
 																<div class="ds-panel-desc">解析更新成功，或连续失败达到第 3 次时发送通知；URL 为空时不发送。</div>
 															</div>
-															<span class="mc-badge mc-badge-neutral">可选</span>
+															<div class="ds-panel-actions">
+																<span class="mc-badge mc-badge-neutral">可选</span>
+																<button type="button" id="btnWebhookTest" class="mc-btn mc-btn-sm" title="使用当前未保存的 Webhook 设置发送一条测试通知" aria-describedby="webhookTestNote" disabled="disabled">测试 Webhook</button>
+															</div>
 														</div>
 														<div class="ds-form-grid">
 															<div class="ds-field ds-field-span2">
@@ -1646,6 +1636,7 @@
 														<div class="ds-help" style="margin-top:10px;">
 															可用占位符：<code>#{ipv4Addr}</code>、<code>#{ipv4Result}</code>、<code>#{ipv4Domains}</code>、<code>#{ipv6Addr}</code>、<code>#{ipv6Result}</code>、<code>#{ipv6Domains}</code>、<code>#{timestamp}</code>；结果取值为“成功 / 失败 / 未改变”，多个域名以英文逗号分隔。
 														</div>
+														<div id="webhookTestNote" class="ds-card-note">“测试 Webhook”会使用当前未保存的表单内容发送一条示例通知，不会保存配置，也不会影响运行中的内核；示例使用文档保留 IP 与域名。</div>
 													</section>
 												</div>
 											</div>
@@ -1849,6 +1840,7 @@
 	var saveInFlight = false;
 	var applyInFlight = false;
 	var updateInFlight = false;
+	var webhookTestInFlight = false;
 	var booted = false;
 	var editState = null;
 	var logState = { timer: null, wait: false, onDone: null, startedAt: 0, generation: 0 };
@@ -2702,6 +2694,9 @@
 		var locked = !configLoaded || saveInFlight || applyInFlight;
 		$("#intervalSecs, #cacheTimes, #webhookUrl, #webhookBody, #webhookHeaders").prop("disabled", locked);
 		$(".js-save").prop("disabled", locked);
+		$("#btnWebhookTest")
+			.prop("disabled", locked || updateInFlight || webhookTestInFlight)
+			.text(webhookTestInFlight ? "测试中…" : "测试 Webhook");
 		$("#btnAddDns").prop("disabled", locked || !providersLoaded);
 		$(".js-update").prop("disabled", updateInFlight || saveInFlight || applyInFlight);
 		$("#masterEnable, #watchdogEnable").prop("disabled", applyInFlight || saveInFlight);
@@ -3280,6 +3275,26 @@
 		return headers;
 	}
 
+	function readWebhookForm(requireUrl) {
+		var url = trimStr($("#webhookUrl").val());
+		if (!url) {
+			if (requireUrl) {
+				throw "请先填写 Webhook URL。";
+			}
+		} else if (!isHttpUrl(url)) {
+			throw "Webhook URL 必须是以 http:// 或 https:// 开头的完整地址，且不能包含空白字符。";
+		}
+		var body = $("#webhookBody").val();
+		if (body === null || typeof body === "undefined") {
+			body = "";
+		}
+		return {
+			url: url,
+			body: String(body),
+			headers: parseHeadersText($("#webhookHeaders").val())
+		};
+	}
+
 	function validateFamilyForSave(family, familyLabel, entryLabel) {
 		if (!isObject(family) || family.enable !== true) {
 			return "";
@@ -3359,11 +3374,7 @@
 		if (cache === null) {
 			throw "服务商核对间隔需为 1–10000 之间的整数。";
 		}
-		var webhookUrl = trimStr($("#webhookUrl").val());
-		if (webhookUrl && !isHttpUrl(webhookUrl)) {
-			throw "Webhook URL 必须是以 http:// 或 https:// 开头的完整地址，且不能包含空白字符。";
-		}
-		var headers = parseHeadersText($("#webhookHeaders").val());
+		var webhookForm = readWebhookForm(false);
 		var payload = cloneValue(config);
 		payload.version = 1;
 		payload.interval_secs = interval;
@@ -3383,9 +3394,9 @@
 		if (!isObject(payload.webhook)) {
 			payload.webhook = {};
 		}
-		payload.webhook.url = webhookUrl;
-		payload.webhook.body = $("#webhookBody").val();
-		payload.webhook.headers = headers;
+		payload.webhook.url = webhookForm.url;
+		payload.webhook.body = webhookForm.body;
+		payload.webhook.headers = webhookForm.headers;
 		return payload;
 	}
 
@@ -3450,6 +3461,63 @@
 					showToast("保存成功但重新读取配置失败，请刷新页面。", "warn", 7000);
 				}
 			});
+		});
+	}
+
+	function testWebhook() {
+		if (!configLoaded) {
+			showToast("配置尚未加载，无法测试 Webhook。", "error");
+			return;
+		}
+		if (webhookTestInFlight) {
+			return;
+		}
+		if (saveInFlight || applyInFlight) {
+			showToast("配置正在处理中，请稍候再试。", "info");
+			return;
+		}
+		var webhook;
+		try {
+			webhook = readWebhookForm(true);
+		} catch (err) {
+			var message = String(err);
+			showToast(message, "error");
+			if (message.indexOf("Webhook URL") >= 0) {
+				$("#webhookUrl").trigger("focus");
+			} else if (message.indexOf("请求头") === 0) {
+				$("#webhookHeaders").trigger("focus");
+			}
+			return;
+		}
+		var encoded;
+		try {
+			encoded = encodeBase64Url(JSON.stringify(webhook));
+		} catch (e) {
+			showToast("Webhook 测试参数编码失败，请刷新页面后重试。", "error");
+			return;
+		}
+		webhookTestInFlight = true;
+		updateDirtyUI();
+		apiRequest("webhook_test", encoded, null, function (result) {
+			webhookTestInFlight = false;
+			updateDirtyUI();
+			var data = apiData(result, "Webhook 测试失败");
+			if (!data.ok) {
+				showToast(errorText(data, "Webhook 测试失败"), "error", 7000);
+				return;
+			}
+			var details = "HTTP " + String(data.status);
+			if (data.method) {
+				details += "，" + String(data.method);
+			}
+			if (typeof data.duration_ms === "number") {
+				details += "，" + String(data.duration_ms) + " ms";
+			}
+			if (data.delivered === true) {
+				showToast("Webhook 测试成功：" + details + "。", "ok", 5000);
+			} else {
+				showToast("Webhook 测试失败：" + details + "。", "error", 7000);
+			}
 		});
 	}
 
@@ -4147,6 +4215,7 @@
 		$("#btnAddDns").on("click", function () {
 			openEntryModal(-1);
 		});
+		$("#btnWebhookTest").on("click", testWebhook);
 		$("#dnsList").on("click", "[data-entry-edit]", function () {
 			if ($(this).prop("disabled")) {
 				return;
