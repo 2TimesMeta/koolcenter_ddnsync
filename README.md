@@ -3,15 +3,16 @@
 KoolCenter 软件中心的 **DDNSync** 插件。它把独立的 Zig 动态域名解析内核封装成可在路由器 Web 界面里安装、配置、启停和查看日志的插件。
 
 - 后端源码仓库：[ddnsync](https://github.com/2TimesMeta/ddnsync)（与插件分开维护）
-- 当前版本：`0.2.0`（P1）
-- 当前已接入的服务商：Cloudflare、阿里云 DNS、腾讯云 DNSPod、DNSPod Token、华为云 DNS、百度智能云 BCD
+- 当前版本：`0.3.0`（P2）
+- 当前已接入的服务商（共 22 家）：Cloudflare、阿里云 DNS、腾讯云 DNSPod、DNSPod Token（传统 API）、华为云 DNS、百度智能云 BCD、deSEC、Porkbun、NameSilo、GoDaddy、IBM NS1 Connect、Dynadot、雨云、Eranet、Namecheap、DNSLA、Gcore DNS、腾讯云 EdgeOne、时代互联（Now.cn）、阿里云 ESA、Tnet.hk、自定义 Callback
 - 许可证：MIT
 
 ## 功能
 
 - 自动获取公网 IPv4 / IPv6：支持网卡、HTTP(S) URL、命令输出三种方式。
-- 多服务商解析：Cloudflare、阿里云 DNS、腾讯云 DNSPod、DNSPod Token、华为云 DNS、百度智能云 BCD；保存时自动探测所属域名，也可以填写可选的主域名。
-- 页面依据后端 `providers` 元数据动态渲染凭据字段、必填标记和 TTL 提示，并按所选服务商范围校验 TTL。
+- 多服务商解析：覆盖上述 22 家服务商；多数服务商支持自动探测所属域名，也可以填写可选的主域名。Eranet、时代互联、Tnet.hk、Dynadot 与 Namecheap 等需要填写根域名。
+- 页面依据后端 `providers` 元数据动态渲染凭据字段、必填标记、TTL 范围与 IPv6 能力；Namecheap 会禁用 IPv6 和 TTL 输入。
+- 自定义 Callback：按 IP 变化调用任意 HTTP 接口，支持 GET/POST、请求体、请求头及占位符；与全局 Webhook 的职责不同。
 - 在一个界面中维护多个 DNS 条目，每个条目可同时配置 IPv4 与 IPv6 域名。
 - 配置热重载：保存后通知正在运行的内核重新加载，无需手动重启。
 - Webhook 通知：支持占位符、自定义请求头、GET / POST；记录更新成功或连续失败达到第 3 次时发送。
@@ -22,10 +23,12 @@ KoolCenter 软件中心的 **DDNSync** 插件。它把独立的 Zig 动态域名
 
 ## 当前限制
 
-- P2 服务商尚未接入；百度智能云目前只接入域名服务 BCD，不含公网智能云解析 DNS。
-- 后端版本 `0.2.0` 尚未实现跳过证书校验、绑定指定 HTTP 出口网卡、自定义 IPv6 提取正则、可配置 HTTP 超时和日志自动轮转。
-- 内核、安装、配置和启停/进程守护链路已在 TX-AX6000（MTK 平台，aarch64）上实机验证；页面使用路由器同版本 CSS/JS 与本地模拟 `_api` 完成了交互测试。其他平台由 `.valid` 声明并包含对应架构的二进制，但尚未逐一实机验证。
-- 六家服务商的签名向量、域名探测、记录创建/更新、指定 TTL、无变化跳过及 `zone` 覆盖已通过本地签名校验 mock 的端到端验证；尚未使用真实云账号执行线上写入，套餐差异和限流需以真实服务商返回为准。
+- 百度智能云目前只接入域名服务 BCD，不含公网智能云解析 DNS。
+- Namecheap 仅支持 IPv4 `A` 记录且不支持 TTL；Dynadot 与 Namecheap 的原生动态 DNS 接口没有记录读取能力，每次触发都会写入。
+- 部分服务商的接口有额外限制：Eranet／时代互联／Tnet.hk 的 API Key 按域名授权且没有域名枚举；Gcore 拒绝覆盖带高级配置的 RRset；EdgeOne 只支持 NS 接入站点；阿里云 ESA 不支持 CNAME 接入站点并将 A/AAAA 合并保存；雨云要求使用默认 NS。
+- 后端版本 `0.3.0` 尚未实现跳过证书校验、绑定指定 HTTP 出口网卡、自定义 IPv6 提取正则、可配置 HTTP 超时和日志自动轮转。
+- 内核、安装、配置和启停/进程守护链路已在 TX-AX6000（MTK 平台，aarch64）上实机验证；`0.3.0` 安装包已在该机通过本地 mock 完成 22 家服务商 IPv4 与启用的 IPv6 端到端验证，测试后已恢复插件禁用和默认空配置。页面使用路由器同版本 CSS/JS 与本地模拟 `_api` 完成了交互测试。其他平台由 `.valid` 声明并包含对应架构的二进制，但尚未逐一实机验证。
+- 22 家服务商的凭据字段与签名/请求实现、记录创建/更新和 TTL 处理已通过本地 mock 或单元测试验证；支持读取的服务商还验证了地址无变化跳过，Dynadot、Namecheap 与 Callback 则按设计每次触发都会执行写入/回调。尚未使用真实云账号/密钥逐一执行线上写入，套餐差异、权限、白名单和限流需以真实服务商返回为准。
 - 插件界面和配置模型只支持配置版本 `1`。
 
 ## 适配平台
@@ -78,13 +81,29 @@ sh /koolshare/scripts/uninstall_ddnsync.sh
    - **DNSPod Token**：传统 API 的 `Token ID` + `Token`（仅主账号可用）；官方已建议新接入使用腾讯云 API 3.0。
    - **华为云 DNS**：`Access Key ID` + `Secret Access Key`；可选区域（默认 `cn-north-4`）和临时 AK/SK Token。
    - **百度智能云 BCD**：`Access Key ID` + `Secret Access Key`；仅管理当前账号下通过百度智能云域名服务购买/托管的域名。
+   - **deSEC**：API Token；建议只授予目标域名权限。
+   - **Porkbun**：API Key + Secret API Key；需在目标域名开启 API Access，并授予 `read`/`dns` 权限。
+   - **NameSilo**：API Key（仅主账号；如启用 IP 白名单需加入出口地址）。
+   - **GoDaddy**：Personal Access Token，或经典 API Key + Secret（`sso-key`）；仅支持 GoDaddy 管理的 active 域名。
+   - **IBM NS1 Connect**：API Key；需具有目标 Zone 的读写权限。
+   - **Dynadot**：根域名 + 动态 DNS 密码；需先在 Dynadot DNS 中启用 Dynamic DNS。
+   - **雨云**：API Key／Personal Access Token；需要域名与 DNS 读写权限，域名须使用雨云默认 NS。
+   - **Eranet**：域名级 `AccessInstanceID` + `AccessKeySecret` + 根域名；需先开通域名管理接口。
+   - **Namecheap**：根域名 + Advanced DNS 中生成的动态 DNS 密码；仅 IPv4 A，TTL 保持 0。
+   - **DNSLA**：`APIID` + API 密钥；需要开通 API 权限，建议设置 IP 白名单。
+   - **Gcore DNS**：API Token（Managed DNS 写入权限）。
+   - **腾讯云 EdgeOne**：`SecretId` + `SecretKey`；可选临时 Token，仅支持 full（NS 接入）站点。
+   - **时代互联（Now.cn）**：域名级 `AccessInstanceID` + `AccessKeySecret` + 根域名。
+   - **阿里云 ESA**：`AccessKey ID` + `AccessKey Secret`；可选 STS Token 与自定义接入点，需要 ESA DNS 权限。
+   - **Tnet.hk**：域名级 `AccessInstanceID` + `AccessKeySecret` + 根域名。
+   - **自定义 Callback**：回调 URL；可选 HTTP 方法、请求体和 JSON 请求头。
 2. 在页面中点击 **添加条目**，选择服务商。页面会根据后端元数据自动显示对应凭据字段、必填标记和帮助；TTL 提示也会随服务商切换。
-3. 填入该条目代理的域名；同一个条目可以同时维护 IPv4 与 IPv6 域名。所属主域名默认自动探测；账户同时管理父/子域名时，建议在“主域名（可选）”中明确填写。
+3. 填入该条目代理的域名；同一个条目可以同时维护 IPv4 与 IPv6 域名。多数服务商的所属主域名默认自动探测；账户同时管理父/子域名时，建议在“主域名（可选）”中明确填写。Eranet、时代互联、Tnet.hk、Dynadot 与 Namecheap 必须手动填写根域名；Callback 没有根域名概念，但每个启用的协议族仍需至少一个域名。
 4. 选择获取 IP 的方式：
    - 网卡：从指定网卡读取公网地址；
    - URL：请求一个返回公网 IP 的地址；
    - 命令：执行命令并从输出中提取 IP。
-5. 设置 TTL：`0` 表示自动或沿用当前记录；也可以填写服务商允许的秒数。页面会显示所选服务商的允许范围和套餐提示。
+5. 设置 TTL：`0` 表示自动或沿用当前记录；也可以填写服务商允许的秒数。页面会显示所选服务商的允许范围和套餐提示；不支持 TTL 或 IPv6 的服务商会禁用对应控件。
 6. 点击 **确定** 回到页面，再点击 **保存配置**。条目会由后端自动分配 ID，内核随后热重载。
 
 密钥只会以 `********` 的形式从后端返回给页面；保持原样保存会沿用旧密钥，清空后保存会删除对应密钥。

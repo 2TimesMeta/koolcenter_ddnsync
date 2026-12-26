@@ -1619,6 +1619,7 @@
 					<div class="ds-family-card">
 						<div class="ds-family-card-head">
 							<label class="ds-family-enable" for="editV6Enable"><input type="checkbox" id="editV6Enable" />启用 IPv6</label>
+							<span class="ds-hint mc-hidden" id="editV6SupportHint"></span>
 						</div>
 						<div class="ds-form-grid">
 							<div class="ds-field">
@@ -1736,30 +1737,65 @@
 
 	function providerTtlMeta(providerName) {
 		var meta = providerByName[String(providerName || "")] || {};
+		var supported = meta.supports_ttl !== false;
 		var min = Number(meta.ttl_min);
 		var max = Number(meta.ttl_max);
+		var help = meta.ttl_help ? String(meta.ttl_help) : "";
+		if (!supported) {
+			return {
+				supported: false,
+				min: 0,
+				max: 0,
+				help: help || "该服务商不支持 TTL 设置，请保持 0。"
+			};
+		}
 		if (!isFinite(min) || min < 0) {
 			min = 60;
 		}
 		if (!isFinite(max) || max <= 0) {
 			max = 86400;
 		}
-		var help = meta.ttl_help ? String(meta.ttl_help) : "";
 		if (!help) {
 			help = "0 表示使用服务商默认值，或填写 " + min + "–" + max + " 秒。";
 		}
-		return { min: min, max: max, help: help };
+		return { supported: true, min: min, max: max, help: help };
 	}
 
 	function updateTtlFieldUI(providerName) {
 		var meta = providerTtlMeta(providerName);
+		if (!meta.supported) {
+			$("#editTtl").attr("min", "0").attr("max", "0").val("0").prop("disabled", true);
+			$("#editTtlHint").text(meta.help);
+			return;
+		}
+		$("#editTtl").prop("disabled", false);
 		$("#editTtl").attr("min", "0").attr("max", String(meta.max));
 		$("#editTtlHint").text(meta.help + " 该设置对 IPv4 与 IPv6 生效。");
 	}
 
 	function ttlErrorMessage(providerName) {
 		var meta = providerTtlMeta(providerName);
+		if (!meta.supported) {
+			return "该服务商不支持 TTL 设置，请保持 0。";
+		}
 		return "TTL 需为 0 或 " + meta.min + "–" + meta.max + " 之间的整数。";
+	}
+
+	function providerSupportsIpv6(providerName) {
+		var meta = providerByName[String(providerName || "")] || {};
+		return meta.supports_ipv6 !== false;
+	}
+
+	function updateIpv6SupportUI(providerName) {
+		var supported = providerSupportsIpv6(providerName);
+		var $hint = $("#editV6SupportHint");
+		if (supported) {
+			$("#editV6Enable").prop("disabled", false);
+			$hint.addClass("mc-hidden").text("");
+			return;
+		}
+		$("#editV6Enable").prop("checked", false).prop("disabled", true);
+		$hint.removeClass("mc-hidden").text("该服务商仅支持 IPv4，不能启用 IPv6。");
 	}
 
 	function cloneValue(value) {
@@ -2949,6 +2985,9 @@
 		if (!v4Enabled && !v6Enabled) {
 			return label + " 至少需要启用 IPv4 或 IPv6 之一。";
 		}
+		if (v6Enabled && !providerSupportsIpv6(entry.provider)) {
+			return label + " 的服务商不支持 IPv6。";
+		}
 		var err = validateFamilyForSave(entry.ipv4, "IPv4", label);
 		if (err) {
 			return err;
@@ -2959,7 +2998,11 @@
 		}
 		var ttl = entry.ttl;
 		var ttlMeta = providerTtlMeta(entry.provider);
-		if (typeof ttl !== "number" || isNaN(ttl) || Math.floor(ttl) !== ttl || (ttl !== 0 && (ttl < ttlMeta.min || ttl > ttlMeta.max))) {
+		if (!ttlMeta.supported) {
+			if (typeof ttl !== "number" || ttl !== 0) {
+				return label + " 的 " + ttlErrorMessage(entry.provider);
+			}
+		} else if (typeof ttl !== "number" || isNaN(ttl) || Math.floor(ttl) !== ttl || (ttl !== 0 && (ttl < ttlMeta.min || ttl > ttlMeta.max))) {
 			return label + " 的 " + ttlErrorMessage(entry.provider);
 		}
 		return "";
@@ -3111,7 +3154,8 @@
 		renderCredentialFields();
 		setFamilyForm("V4", entry.ipv4);
 		setFamilyForm("V6", entry.ipv6);
-		$("#editTtl").val(typeof entry.ttl === "number" ? String(entry.ttl) : "0");
+		var ttlMeta = providerTtlMeta(entry.provider);
+		$("#editTtl").val(ttlMeta.supported ? (typeof entry.ttl === "number" ? String(entry.ttl) : "0") : "0");
 		$("#entryMask").removeClass("mc-hidden").attr("aria-hidden", "false");
 		$("#entryMask .ds-modal-scroll").scrollTop(0);
 		editState.baseline = entryFormSnapshot();
@@ -3212,6 +3256,7 @@
 		var providerName = editState.entry.provider;
 		var meta = providerByName[providerName];
 		updateTtlFieldUI(providerName);
+		updateIpv6SupportUI(providerName);
 		var credentials = editState.entry.credentials;
 		if (!isObject(credentials)) {
 			credentials = {};
@@ -3484,6 +3529,10 @@
 		}
 		var v4 = readFamilyForm("V4");
 		var v6 = readFamilyForm("V6");
+		if (v6.enable && !providerSupportsIpv6(providerName)) {
+			showToast("该服务商不支持 IPv6。", "error");
+			return;
+		}
 		var ttlText = trimStr($("#editTtl").val());
 		var ttlMeta = providerTtlMeta(providerName);
 		var ttlMessage = ttlErrorMessage(providerName);
@@ -3492,7 +3541,9 @@
 			return;
 		}
 		var ttl = parseInt(ttlText, 10);
-		if (ttl !== 0 && (ttl < ttlMeta.min || ttl > ttlMeta.max)) {
+		if (!ttlMeta.supported) {
+			ttl = 0;
+		} else if (ttl !== 0 && (ttl < ttlMeta.min || ttl > ttlMeta.max)) {
 			showToast(ttlMessage, "error");
 			return;
 		}

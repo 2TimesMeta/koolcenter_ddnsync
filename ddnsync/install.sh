@@ -73,7 +73,7 @@ dbus_nset(){
 
 install_now() {
 	local TITLE="DDNSync"
-	local DESCR="DDNSync：轻量级动态域名解析插件，支持 IPv4/IPv6、Cloudflare 与 Webhook 通知。"
+	local DESCR="DDNSync：轻量级动态域名解析插件，支持 IPv4/IPv6、22 家 DNS 服务商、Callback 与 Webhook 通知。"
 	local PLVER=$(cat ${DIR}/version)
 
 	local ddnsync_enable=$(dbus get ddnsync_enable)
