@@ -1124,7 +1124,60 @@
 .ds-head-actions { justify-content: flex-end; }
 .ds-hero-meta { color: var(--mc-subtext); font-size: 12px; line-height: 1.5; }
 .ds-hero-toggles { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; }
-.ds-hero-note { color: var(--mc-subtext); font-size: 12px; line-height: 1.5; }
+.ds-tip-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	flex: 0 0 auto;
+	width: 17px;
+	height: 17px;
+	padding: 0;
+	border: 1px solid var(--mc-border);
+	border-radius: 50%;
+	background: transparent;
+	color: var(--mc-subtext) !important;
+	font-family: inherit;
+	font-size: 11px;
+	font-weight: 600;
+	line-height: 1;
+	cursor: pointer;
+	vertical-align: middle;
+	appearance: none;
+	-webkit-appearance: none;
+	transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease;
+}
+.ds-tip-btn:hover,
+.ds-tip-btn[aria-expanded="true"] {
+	border-color: var(--mc-accent);
+	background: var(--mc-accent-soft);
+	color: var(--mc-accent) !important;
+}
+.ds-tip-btn:focus-visible { outline: 2px solid var(--mc-accent); outline-offset: 2px; }
+
+.ds-tip {
+	position: fixed;
+	z-index: 10060;
+	max-width: min(340px, calc(100vw - 24px));
+	max-height: min(60vh, 320px);
+	overflow-y: auto;
+	padding: 9px 12px;
+	border: 1px solid var(--mc-accent-border);
+	border-radius: var(--mc-radius-sm);
+	background: var(--mc-modal-bg);
+	box-shadow: 0 12px 30px rgba(0, 0, 0, 0.42);
+	color: var(--mc-text);
+	font-size: 12px;
+	line-height: 1.65;
+	text-align: left;
+	overflow-wrap: anywhere;
+	word-break: break-word;
+}
+.ds-tip[hidden] { display: none; }
+.ds-tip p { margin: 0 0 6px; }
+.ds-tip p:last-child { margin-bottom: 0; }
+.ds-tip code { color: var(--mc-accent); font-family: Consolas, monospace; font-size: 11.5px; }
+#app.mc-ui-light .ds-tip { box-shadow: 0 10px 24px rgba(15, 23, 42, 0.16); }
+.ds-tip-source { display: none !important; }
 
 /* ==================== 主信息栏 DDNS 双栈网络动画（内联 SVG，无位图） ==================== */
 .ds-hero-motion {
@@ -1412,27 +1465,17 @@
 .ds-banner.is-error { border-color: var(--mc-err); background: var(--mc-err-soft); color: var(--mc-err); }
 .ds-banner.is-info { border-color: var(--mc-accent-border); background: var(--mc-accent-soft); color: var(--mc-text); }
 
-.ds-card-note {
-	margin-top: 10px;
-	padding-top: 9px;
-	border-top: 1px solid var(--mc-border);
-	color: var(--mc-subtext);
-	font-size: 12px;
-	line-height: 1.6;
-}
-.ds-card-note code, .ds-help code { color: var(--mc-accent); font-family: Consolas, monospace; font-size: 11.5px; }
-
 .ds-form-grid {
 	display: grid;
 	grid-template-columns: repeat(2, minmax(0, 1fr));
 	gap: 10px 14px;
 }
 .ds-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ds-field-label-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; min-height: 19px; }
 .ds-field-span2 { grid-column: 1 / -1; }
 .ds-field-label, .ds-cred-label { color: var(--mc-text); font-size: 12.5px; font-weight: 600; line-height: 1.5; }
 .ds-required { color: var(--mc-err); }
 .ds-hint { color: var(--mc-subtext); font-size: 11.5px; line-height: 1.55; word-break: break-word; }
-.ds-help { color: var(--mc-subtext); font-size: 12px; line-height: 1.7; word-break: break-word; }
 #app .mc-wrap .ds-field .mc-input,
 #app .mc-wrap .ds-field .mc-select,
 #app .mc-wrap .ds-cred-field .mc-input {
@@ -1457,8 +1500,6 @@
 	background: var(--mc-surface);
 	box-shadow: var(--mc-shadow);
 }
-.ds-footer-note { margin-right: auto; color: var(--mc-subtext); font-size: 12px; line-height: 1.6; }
-.ds-page-footnote { margin: 2px 2px 6px; color: var(--mc-subtext); font-size: 11.5px; line-height: 1.7; }
 
 /* 基础设置、DNS 解析与 Webhook 使用同一张卡片内的独立标签页。 */
 .ds-tab-card { padding: 0; overflow: hidden; }
@@ -1980,7 +2021,8 @@
 															<span class="mc-master-switch-label">进程守护</span>
 															<span class="mc-switch mc-switch-sm"><input id="watchdogEnable" type="checkbox" aria-label="启用进程守护" /><span class="mc-slider"></span></span>
 														</label>
-														<span class="ds-hero-note">由 perp 监测并自动拉起异常退出的内核进程</span>
+														<button type="button" class="ds-tip-btn" data-ds-tip-target="tipWatchdog" aria-label="查看进程守护说明" aria-expanded="false" aria-controls="dsTip">?</button>
+														<div id="tipWatchdog" class="ds-tip-source" hidden>由 perp 监测并自动拉起异常退出的内核进程</div>
 													</div>
 												</div>
 											</div>
@@ -1999,8 +2041,8 @@
 														<div class="mc-setting-list">
 															<div class="mc-setting-row">
 																<div class="mc-setting-info">
-																	<div class="mc-setting-title">检测间隔</div>
-																	<div class="mc-setting-desc">每次检测本地或远程 IP 的间隔，范围 1–36000 秒。</div>
+																		<div class="mc-setting-title"><span>检测间隔</span><button type="button" class="ds-tip-btn" data-ds-tip-target="tipIntervalSecs" aria-label="查看检测间隔说明" aria-expanded="false" aria-controls="dsTip">?</button></div>
+																		<div id="tipIntervalSecs" class="ds-tip-source" hidden>每次检测本地或远程 IP 的间隔，范围 1–36000 秒。</div>
 																</div>
 																<div class="mc-setting-ctrl">
 																	<input type="number" id="intervalSecs" class="mc-input mc-input-num" min="1" max="36000" step="1" value="300" inputmode="numeric" aria-label="检测间隔（秒）" />
@@ -2009,8 +2051,8 @@
 															</div>
 															<div class="mc-setting-row">
 																<div class="mc-setting-info">
-																	<div class="mc-setting-title">服务商核对间隔</div>
-																	<div class="mc-setting-desc">IP 未变化时，每检测指定次数后向 DNS 服务商核对一次记录，范围 1–10000 次。</div>
+																		<div class="mc-setting-title"><span>服务商核对间隔</span><button type="button" class="ds-tip-btn" data-ds-tip-target="tipCacheTimes" aria-label="查看服务商核对间隔说明" aria-expanded="false" aria-controls="dsTip">?</button></div>
+																		<div id="tipCacheTimes" class="ds-tip-source" hidden>IP 未变化时，每检测指定次数后向 DNS 服务商核对一次记录，范围 1–10000 次。</div>
 																</div>
 																<div class="mc-setting-ctrl">
 																	<input type="number" id="cacheTimes" class="mc-input mc-input-num" min="1" max="10000" step="1" value="5" inputmode="numeric" aria-label="服务商核对间隔（次）" />
@@ -2022,8 +2064,8 @@
 														<div class="mc-setting-list">
 															<div class="mc-setting-row">
 																<div class="mc-setting-info">
-																	<div class="mc-setting-title">请求超时</div>
-																	<div class="mc-setting-desc">单次 HTTP 请求的最长等待时间，范围 1–120 秒；Webhook 测试也使用当前填写的值。</div>
+																		<div class="mc-setting-title"><span>请求超时</span><button type="button" class="ds-tip-btn" data-ds-tip-target="tipHttpTimeoutSecs" aria-label="查看请求超时说明" aria-expanded="false" aria-controls="dsTip">?</button></div>
+																		<div id="tipHttpTimeoutSecs" class="ds-tip-source" hidden>单次 HTTP 请求的最长等待时间，范围 1–120 秒；Webhook 测试也使用当前填写的值。</div>
 																</div>
 																<div class="mc-setting-ctrl">
 																	<input type="number" id="httpTimeoutSecs" class="mc-input mc-input-num" min="1" max="120" step="1" value="20" inputmode="numeric" aria-label="HTTP 请求超时（秒）" />
@@ -2032,8 +2074,8 @@
 															</div>
 															<div class="mc-setting-row">
 																<div class="mc-setting-info">
-																	<div class="mc-setting-title">读取请求重试</div>
-																	<div class="mc-setting-desc">仅对幂等的 GET / HEAD 请求在超时、连接失败或 5xx 等临时错误后重试，范围 0–5 次，间隔 1 秒；POST 与 Callback 不自动重试。</div>
+																		<div class="mc-setting-title"><span>读取请求重试</span><button type="button" class="ds-tip-btn" data-ds-tip-target="tipHttpRetries" aria-label="查看读取请求重试说明" aria-expanded="false" aria-controls="dsTip">?</button></div>
+																		<div id="tipHttpRetries" class="ds-tip-source" hidden>仅对幂等的 GET / HEAD 请求在超时、连接失败或 5xx 等临时错误后重试，范围 0–5 次，间隔 1 秒；POST 与 Callback 不自动重试。</div>
 																</div>
 																<div class="mc-setting-ctrl">
 																	<input type="number" id="httpRetries" class="mc-input mc-input-num" min="0" max="5" step="1" value="1" inputmode="numeric" aria-label="读取请求重试次数" />
@@ -2045,8 +2087,8 @@
 														<div class="mc-setting-list">
 															<div class="mc-setting-row">
 																<div class="mc-setting-info">
-																	<div class="mc-setting-title">内核日志级别</div>
-																	<div class="mc-setting-desc">低于所选级别的内核日志不会写入文件；插件脚本的操作记录不受影响。</div>
+																		<div class="mc-setting-title"><span>内核日志级别</span><button type="button" class="ds-tip-btn" data-ds-tip-target="tipLogLevel" aria-label="查看内核日志级别说明" aria-expanded="false" aria-controls="dsTip">?</button></div>
+																		<div id="tipLogLevel" class="ds-tip-source" hidden>低于所选级别的内核日志不会写入文件；插件脚本的操作记录不受影响。</div>
 																</div>
 																<div class="mc-setting-ctrl">
 																	<select id="logLevel" class="mc-select" aria-label="内核日志级别">
@@ -2058,8 +2100,8 @@
 															</div>
 															<div class="mc-setting-row">
 																<div class="mc-setting-info">
-																	<div class="mc-setting-title">日志单文件上限</div>
-																	<div class="mc-setting-desc">日志文件超过该大小时按顺序轮转，范围 0–4096 KB；0 表示不自动轮转。</div>
+																		<div class="mc-setting-title"><span>日志单文件上限</span><button type="button" class="ds-tip-btn" data-ds-tip-target="tipLogMaxKb" aria-label="查看日志单文件上限说明" aria-expanded="false" aria-controls="dsTip">?</button></div>
+																		<div id="tipLogMaxKb" class="ds-tip-source" hidden>日志文件超过该大小时按顺序轮转，范围 0–4096 KB；0 表示不自动轮转。</div>
 																</div>
 																<div class="mc-setting-ctrl">
 																	<input type="number" id="logMaxKb" class="mc-input mc-input-num" min="0" max="4096" step="1" value="512" inputmode="numeric" aria-label="日志单文件上限（KB）" />
@@ -2068,8 +2110,8 @@
 															</div>
 															<div class="mc-setting-row">
 																<div class="mc-setting-info">
-																	<div class="mc-setting-title">旧日志保留份数</div>
-																	<div class="mc-setting-desc">轮转后保留的旧日志份数，范围 0–9；设为 0 时超过上限会直接重建当前日志。</div>
+																		<div class="mc-setting-title"><span>旧日志保留份数</span><button type="button" class="ds-tip-btn" data-ds-tip-target="tipLogKeep" aria-label="查看旧日志保留份数说明" aria-expanded="false" aria-controls="dsTip">?</button></div>
+																		<div id="tipLogKeep" class="ds-tip-source" hidden>轮转后保留的旧日志份数，范围 0–9；设为 0 时超过上限会直接重建当前日志。</div>
 																</div>
 																<div class="mc-setting-ctrl">
 																	<input type="number" id="logKeep" class="mc-input mc-input-num" min="0" max="9" step="1" value="2" inputmode="numeric" aria-label="旧日志保留份数" />
@@ -2077,7 +2119,6 @@
 																</div>
 															</div>
 														</div>
-														<div class="ds-card-note">配置保存后会通知正在运行的内核热重载，无需手动重启服务。</div>
 													</section>
 
 													<section id="panelDns" class="ds-tab-panel mc-hidden" role="tabpanel" aria-labelledby="tabDns" aria-hidden="true">
@@ -2091,7 +2132,6 @@
 														<div id="dnsList">
 															<div class="ds-empty"><strong>正在加载配置</strong><span>请稍候…</span></div>
 														</div>
-														<div class="ds-card-note">编辑或删除条目前后，请点击“保存配置”写入内核。</div>
 													</section>
 
 													<section id="panelWebhook" class="ds-tab-panel mc-hidden" role="tabpanel" aria-labelledby="tabWebhook" aria-hidden="true">
@@ -2102,71 +2142,96 @@
 															</div>
 															<div class="ds-panel-actions">
 																<span class="mc-badge mc-badge-neutral">可选</span>
-																<button type="button" id="btnWebhookTest" class="mc-btn mc-btn-sm" title="使用当前未保存的 Webhook 设置发送一条测试通知" aria-describedby="webhookTestNote" disabled="disabled">测试 Webhook</button>
+																<button type="button" id="btnWebhookTest" class="mc-btn mc-btn-sm" aria-describedby="webhookTestNote" disabled="disabled">测试 Webhook</button>
+																<button type="button" class="ds-tip-btn" data-ds-tip-target="webhookTestNote" aria-label="查看测试 Webhook 说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																<div id="webhookTestNote" class="ds-tip-source" hidden>“测试 Webhook”会使用当前未保存的 URL、发送方式、正文、请求头和 HTTP 超时发送一条示例通知，只尝试一次，不会保存配置，也不会影响运行中的内核；示例使用文档保留 IP 与域名。</div>
 															</div>
 														</div>
 														<div class="ds-form-grid">
 															<div class="ds-field ds-field-span2">
-																<label class="ds-field-label" for="webhookUrl">Webhook URL</label>
+																<div class="ds-field-label-row">
+																	<label class="ds-field-label" for="webhookUrl">Webhook URL</label>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipWebhookUrl" aria-label="查看 Webhook URL 说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
 																<input type="text" id="webhookUrl" class="mc-input" maxlength="2048" placeholder="https://example.com/hook" autocomplete="off" spellcheck="false" />
-																<span class="ds-hint">为空表示不发送通知；支持在 URL 中使用占位符，值会自动进行 URL 编码。</span>
+																<div id="tipWebhookUrl" class="ds-tip-source" hidden>
+																	<p>为空表示不发送通知；支持在 URL 中使用占位符，值会自动进行 URL 编码。</p>
+																	<p>可用占位符：<code>#{ipv4Addr}</code>、<code>#{ipv4Result}</code>、<code>#{ipv4Domains}</code>、<code>#{ipv6Addr}</code>、<code>#{ipv6Result}</code>、<code>#{ipv6Domains}</code>、<code>#{timestamp}</code>；结果取值为“成功 / 失败 / 未改变”，多个域名以英文逗号分隔。</p>
+																</div>
 															</div>
 															<div class="ds-field">
-																<label class="ds-field-label" for="webhookMethod">发送方式</label>
+																<div class="ds-field-label-row">
+																	<label class="ds-field-label" for="webhookMethod">发送方式</label>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipWebhookMethod" aria-label="查看发送方式说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
 																<select id="webhookMethod" class="mc-select">
 																	<option value="auto">自动（根据正文选择）</option>
 																	<option value="get">GET</option>
 																	<option value="post">POST</option>
 																</select>
-																<span class="ds-hint">自动：正文非空时使用 POST，否则使用 GET；显式选择 GET 时正文必须为空。</span>
+																<div id="tipWebhookMethod" class="ds-tip-source" hidden>自动：正文非空时使用 POST，否则使用 GET；显式选择 GET 时正文必须为空。</div>
 															</div>
 															<div class="ds-field">
-																<label class="ds-field-label" for="webhookFailureThreshold">失败通知阈值（次）</label>
+																<div class="ds-field-label-row">
+																	<label class="ds-field-label" for="webhookFailureThreshold">失败通知阈值（次）</label>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipWebhookFailureThreshold" aria-label="查看失败通知阈值说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
 																<input type="number" id="webhookFailureThreshold" class="mc-input" min="1" max="100" step="1" value="3" inputmode="numeric" />
-																<span class="ds-hint">连续失败达到该次数时发送一次失败通知；成功更新会清零连续失败计数。</span>
+																<div id="tipWebhookFailureThreshold" class="ds-tip-source" hidden>连续失败达到该次数时发送一次失败通知；成功更新会清零连续失败计数。</div>
 															</div>
 															<div class="ds-field ds-field-span2">
-																<div class="ds-field-label">通知事件</div>
+																<div class="ds-field-label-row">
+																	<div class="ds-field-label">通知事件</div>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipWebhookNotifyEvents" aria-label="查看通知事件说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
 																<div class="ds-check-row">
 																	<label class="ds-family-enable" for="webhookNotifySuccess"><input type="checkbox" id="webhookNotifySuccess" />更新成功时发送</label>
 																	<label class="ds-family-enable" for="webhookNotifyFailure"><input type="checkbox" id="webhookNotifyFailure" />连续失败达到阈值时发送</label>
 																</div>
-																<span class="ds-hint">关闭对应开关后不发送该事件的通知；连续失败计数仍会更新，成功仍会将其清零。</span>
+																<div id="tipWebhookNotifyEvents" class="ds-tip-source" hidden>关闭对应开关后不发送该事件的通知；连续失败计数仍会更新，成功仍会将其清零。</div>
 															</div>
 															<div class="ds-field">
-																<label class="ds-field-label" for="webhookRetryCount">发送重试次数（次）</label>
+																<div class="ds-field-label-row">
+																	<label class="ds-field-label" for="webhookRetryCount">发送重试次数（次）</label>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipWebhookRetryCount" aria-label="查看发送重试次数说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
 																<input type="number" id="webhookRetryCount" class="mc-input" min="0" max="5" step="1" value="0" inputmode="numeric" />
-																<span class="ds-hint">通知发送失败后额外尝试的次数；仅连接错误、超时或 408 / 425 / 429 / 5xx 会重试。</span>
+																<div id="tipWebhookRetryCount" class="ds-tip-source" hidden>通知发送失败后额外尝试的次数；仅连接错误、超时或 408 / 425 / 429 / 5xx 会重试。</div>
 															</div>
 															<div class="ds-field">
-																<label class="ds-field-label" for="webhookRetryDelaySecs">重试间隔（秒）</label>
+																<div class="ds-field-label-row">
+																	<label class="ds-field-label" for="webhookRetryDelaySecs">重试间隔（秒）</label>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipWebhookRetryDelaySecs" aria-label="查看重试间隔说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
 																<input type="number" id="webhookRetryDelaySecs" class="mc-input" min="0" max="60" step="1" value="2" inputmode="numeric" />
-																<span class="ds-hint">每次重试前等待的时间；“测试 Webhook”只发送一次，不使用重试策略。</span>
+																<div id="tipWebhookRetryDelaySecs" class="ds-tip-source" hidden>每次重试前等待的时间；“测试 Webhook”只发送一次，不使用重试策略。</div>
 															</div>
 															<div class="ds-field ds-field-span2">
-																<label class="ds-field-label" for="webhookBody">请求正文</label>
+																<div class="ds-field-label-row">
+																	<label class="ds-field-label" for="webhookBody">请求正文</label>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipWebhookBody" aria-label="查看请求正文说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
 																<textarea id="webhookBody" class="mc-input ds-textarea ds-textarea-tall" rows="5" placeholder="例如：当前 IPv4 是 #{ipv4Addr}，结果 #{ipv4Result}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-																<span class="ds-hint">“自动”方式下正文为空时发送 GET，非空时发送 POST；合法 JSON 会自动使用 application/json。</span>
+																<div id="tipWebhookBody" class="ds-tip-source" hidden>“自动”方式下正文为空时发送 GET，非空时发送 POST；合法 JSON 会自动使用 application/json。</div>
 															</div>
 															<div class="ds-field ds-field-span2">
-																<label class="ds-field-label" for="webhookHeaders">请求头</label>
+																<div class="ds-field-label-row">
+																	<label class="ds-field-label" for="webhookHeaders">请求头</label>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipWebhookHeaders" aria-label="查看请求头说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
 																<textarea id="webhookHeaders" class="mc-input ds-textarea" rows="4" placeholder="Authorization: Bearer xxxx&#10;X-Custom: value" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-																<span class="ds-hint">每行一条，格式为 <code>Key: Value</code>。请求头名称不区分大小写，重复名称会被拒绝。</span>
+																<div id="tipWebhookHeaders" class="ds-tip-source" hidden>每行一条，格式为 <code>Key: Value</code>。请求头名称不区分大小写，重复名称会被拒绝。</div>
 															</div>
 														</div>
-														<div class="ds-help" style="margin-top:10px;">
-															可用占位符：<code>#{ipv4Addr}</code>、<code>#{ipv4Result}</code>、<code>#{ipv4Domains}</code>、<code>#{ipv6Addr}</code>、<code>#{ipv6Result}</code>、<code>#{ipv6Domains}</code>、<code>#{timestamp}</code>；结果取值为“成功 / 失败 / 未改变”，多个域名以英文逗号分隔。
-														</div>
-														<div id="webhookTestNote" class="ds-card-note">“测试 Webhook”会使用当前未保存的 URL、发送方式、正文、请求头和 HTTP 超时发送一条示例通知，只尝试一次，不会保存配置，也不会影响运行中的内核；示例使用文档保留 IP 与域名。</div>
 													</section>
 												</div>
 											</div>
 
 											<div class="ds-footer-actions">
-												<span class="ds-footer-note">页面中的配置修改需要保存后才会写入内核；启用服务会使用已保存的配置。</span>
-												<button type="button" id="btnSaveBottom" class="mc-btn mc-btn-primary js-save">保存配置</button>
-											</div>
-											<div class="ds-page-footnote">DDNSync 在路由器本地运行，配置保存在 <code>/koolshare/configs/ddnsync/config.json</code>，不会主动开放管理端口。</div>
+													<button type="button" class="ds-tip-btn" data-ds-tip-target="tipSaveBehavior" aria-label="查看保存与生效说明" aria-expanded="false" aria-controls="dsTip">?</button>
+													<button type="button" id="btnSaveBottom" class="mc-btn mc-btn-primary js-save">保存配置</button>
+													<div id="tipSaveBehavior" class="ds-tip-source" hidden>修改需点击“保存配置”后才会写入内核；插件运行中保存会自动热重载，无需手动重启；未运行时将在启用后使用已保存的配置。</div>
+												</div>
 										</div>
 									</td>
 								</tr>
@@ -2343,6 +2408,7 @@
 		</div>
 	</div>
 
+	<div id="dsTip" class="ds-tip" role="tooltip" aria-live="polite" hidden></div>
 	<div id="toastWrap" class="ds-toast-wrap" aria-live="polite"></div>
 	<div id="footer"></div>
 <script type="text/javascript">
@@ -2381,6 +2447,7 @@
 		{ name: "webhook", tabId: "tabWebhook", panelId: "panelWebhook" }
 	];
 	var activeSettingsTab = "basic";
+	var tipState = { trigger: null };
 
 	function trimStr(value) {
 		if (value === null || typeof value === "undefined") {
@@ -4896,7 +4963,123 @@
 		showToast("复制失败，请手动选择文本复制。", "warn", 3500);
 	}
 
+	function findDsTipTrigger(node) {
+		while (node && node !== document) {
+			if (node.nodeType === 1 && node.classList && node.classList.contains("ds-tip-btn")) {
+				return node;
+			}
+			node = node.parentNode;
+		}
+		return null;
+	}
+
+	function hideDsTip() {
+		var tip = document.getElementById("dsTip");
+		var trigger = tipState.trigger;
+		if (!tip || !trigger) {
+			return;
+		}
+		tipState.trigger = null;
+		tip.hidden = true;
+		tip.innerHTML = "";
+		trigger.setAttribute("aria-expanded", "false");
+	}
+
+	function positionDsTip(trigger) {
+		var tip = document.getElementById("dsTip");
+		if (!tip) {
+			return;
+		}
+		var margin = 8;
+		var gap = 6;
+		var rect = trigger.getBoundingClientRect();
+		var width = tip.offsetWidth;
+		var height = tip.offsetHeight;
+		var left = rect.left + rect.width / 2 - width / 2;
+		left = Math.max(margin, Math.min(left, window.innerWidth - width - margin));
+		var top = rect.bottom + gap;
+		if (top + height > window.innerHeight - margin) {
+			top = rect.top - height - gap;
+		}
+		top = Math.max(margin, Math.min(top, window.innerHeight - height - margin));
+		tip.style.left = Math.round(left) + "px";
+		tip.style.top = Math.round(top) + "px";
+	}
+
+	function showDsTip(trigger) {
+		var tip = document.getElementById("dsTip");
+		var targetId = trigger.getAttribute("data-ds-tip-target");
+		var source = targetId ? document.getElementById(targetId) : null;
+		if (!tip || !source) {
+			return;
+		}
+		if (tipState.trigger && tipState.trigger !== trigger) {
+			tipState.trigger.setAttribute("aria-expanded", "false");
+		}
+		tip.innerHTML = source.innerHTML;
+		tip.hidden = false;
+		tipState.trigger = trigger;
+		trigger.setAttribute("aria-expanded", "true");
+		positionDsTip(trigger);
+	}
+
+	function initDsTips() {
+		document.addEventListener("click", function (event) {
+			var tip = document.getElementById("dsTip");
+			var trigger = findDsTipTrigger(event.target);
+			if (trigger) {
+				event.preventDefault();
+				if (tipState.trigger === trigger) {
+					hideDsTip();
+				} else {
+					showDsTip(trigger);
+				}
+				return;
+			}
+			if (tip && tipState.trigger && !tip.contains(event.target)) {
+				hideDsTip();
+			}
+		});
+		document.addEventListener("keydown", function (event) {
+			var key = event.key || event.keyCode || event.which;
+			if (key !== "Escape" && key !== "Esc" && key !== 27) {
+				return;
+			}
+			if (!tipState.trigger) {
+				return;
+			}
+			hideDsTip();
+			event.preventDefault();
+			event.stopPropagation();
+		}, true);
+		document.addEventListener("focusin", function (event) {
+			if (!tipState.trigger) {
+				return;
+			}
+			var tip = document.getElementById("dsTip");
+			if (event.target === tipState.trigger || (tip && tip.contains(event.target))) {
+				return;
+			}
+			hideDsTip();
+		});
+		window.addEventListener("scroll", function (event) {
+			if (!tipState.trigger) {
+				return;
+			}
+			var tip = document.getElementById("dsTip");
+			var target = event.target;
+			if (target && target.nodeType && tip && tip.contains(target)) {
+				return;
+			}
+			hideDsTip();
+		}, true);
+		window.addEventListener("resize", function () {
+			hideDsTip();
+		});
+	}
+
 	function register_event() {
+		initDsTips();
 		$("#masterEnable").on("change", onMasterToggle);
 		$("#watchdogEnable").on("change", onWatchdogToggle);
 		$(".ds-tabs").on("click", ".ds-tab", function () {
