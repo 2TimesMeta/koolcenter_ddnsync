@@ -2228,10 +2228,8 @@
 											</div>
 
 											<div class="ds-footer-actions">
-													<button type="button" class="ds-tip-btn" data-ds-tip-target="tipSaveBehavior" aria-label="查看保存与生效说明" aria-expanded="false" aria-controls="dsTip">?</button>
 													<button type="button" id="btnSaveBottom" class="mc-btn mc-btn-primary js-save">保存配置</button>
-													<div id="tipSaveBehavior" class="ds-tip-source" hidden>修改需点击“保存配置”后才会写入内核；插件运行中保存会自动热重载，无需手动重启；未运行时将在启用后使用已保存的配置。</div>
-												</div>
+											</div>
 										</div>
 									</td>
 								</tr>
