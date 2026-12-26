@@ -1,5 +1,9 @@
 KoolCenter DDNSync Changelog
 ============================
+0.2.0
+    - 新增阿里云 DNS、腾讯云 DNSPod、DNSPod Token、华为云 DNS 与百度智能云 BCD 服务商
+    - 页面按服务商元数据动态显示凭据字段与 TTL 范围提示，并按服务商范围校验 TTL
+    - 补充服务商签名测试与模拟 API 端到端验证
 0.1.0
     - 首个版本：Zig 内核、Cloudflare 动态解析、IPv4/IPv6、Webhook 通知与 koolcenter 软件中心页面
     - 新增 DNS 条目编辑、凭据掩码回填、服务启停、进程守护、立即更新与日志弹窗

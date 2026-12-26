@@ -3,14 +3,15 @@
 KoolCenter 软件中心的 **DDNSync** 插件。它把独立的 Zig 动态域名解析内核封装成可在路由器 Web 界面里安装、配置、启停和查看日志的插件。
 
 - 后端源码仓库：[ddnsync](https://github.com/2TimesMeta/ddnsync)（与插件分开维护）
-- 当前版本：`0.1.0`（P0）
-- 当前已接入的服务商：Cloudflare
+- 当前版本：`0.2.0`（P1）
+- 当前已接入的服务商：Cloudflare、阿里云 DNS、腾讯云 DNSPod、DNSPod Token、华为云 DNS、百度智能云 BCD
 - 许可证：MIT
 
 ## 功能
 
 - 自动获取公网 IPv4 / IPv6：支持网卡、HTTP(S) URL、命令输出三种方式。
-- Cloudflare 解析：API Token 或 Global API Key（邮箱 + Key）认证，自动查询 Zone，也可手动填写 `zone_id`。
+- 多服务商解析：Cloudflare、阿里云 DNS、腾讯云 DNSPod、DNSPod Token、华为云 DNS、百度智能云 BCD；保存时自动探测所属域名，也可以填写可选的主域名。
+- 页面依据后端 `providers` 元数据动态渲染凭据字段、必填标记和 TTL 提示，并按所选服务商范围校验 TTL。
 - 在一个界面中维护多个 DNS 条目，每个条目可同时配置 IPv4 与 IPv6 域名。
 - 配置热重载：保存后通知正在运行的内核重新加载，无需手动重启。
 - Webhook 通知：支持占位符、自定义请求头、GET / POST；记录更新成功或连续失败达到第 3 次时发送。
@@ -21,9 +22,10 @@ KoolCenter 软件中心的 **DDNSync** 插件。它把独立的 Zig 动态域名
 
 ## 当前限制
 
-- 当前只实现了 **Cloudflare**。阿里云、腾讯云、DNSPod、华为云、百度云以及后续服务商尚未接入，接入计划见后端仓库的路线图。
-- 后端版本 `0.1.0` 尚未实现跳过证书校验、绑定指定 HTTP 出口网卡、自定义 IPv6 提取正则、可配置 HTTP 超时和日志自动轮转。
+- P2 服务商尚未接入；百度智能云目前只接入域名服务 BCD，不含公网智能云解析 DNS。
+- 后端版本 `0.2.0` 尚未实现跳过证书校验、绑定指定 HTTP 出口网卡、自定义 IPv6 提取正则、可配置 HTTP 超时和日志自动轮转。
 - 内核、安装、配置和启停/进程守护链路已在 TX-AX6000（MTK 平台，aarch64）上实机验证；页面使用路由器同版本 CSS/JS 与本地模拟 `_api` 完成了交互测试。其他平台由 `.valid` 声明并包含对应架构的二进制，但尚未逐一实机验证。
+- 六家服务商的签名向量、域名探测、记录创建/更新、指定 TTL、无变化跳过及 `zone` 覆盖已通过本地签名校验 mock 的端到端验证；尚未使用真实云账号执行线上写入，套餐差异和限流需以真实服务商返回为准。
 - 插件界面和配置模型只支持配置版本 `1`。
 
 ## 适配平台
@@ -67,19 +69,27 @@ sh /koolshare/scripts/uninstall_ddnsync.sh
 
 ## 使用
 
-### 1. 配置 Cloudflare
+### 1. 配置 DNS 服务商
 
-1. 在 Cloudflare 创建 API Token，至少授予目标 Zone 的 `Zone.DNS:Edit`；如果希望自动发现 Zone，再授予 `Zone:Read`。也可以改用账户邮箱 + Global API Key。
-2. 在页面中点击 **添加条目**，选择 `Cloudflare`，填写凭据。
-3. 填入该条目代理的域名；同一个条目可以同时维护 IPv4 与 IPv6 域名。
+1. 准备对应服务商的凭据：
+   - **Cloudflare**：API Token（至少 `Zone.DNS:Edit`，自动发现 Zone 还需 `Zone:Read`），或账户邮箱 + Global API Key；可选 `zone_id`。
+   - **阿里云 DNS**：`AccessKey ID` + `AccessKey Secret`；推荐 RAM 子账号。使用 STS 时再填 `security_token`。
+   - **腾讯云 DNSPod**：云 API 的 `SecretId` + `SecretKey`，不是旧版 DNSPod Token；临时凭证再填 `token`。
+   - **DNSPod Token**：传统 API 的 `Token ID` + `Token`（仅主账号可用）；官方已建议新接入使用腾讯云 API 3.0。
+   - **华为云 DNS**：`Access Key ID` + `Secret Access Key`；可选区域（默认 `cn-north-4`）和临时 AK/SK Token。
+   - **百度智能云 BCD**：`Access Key ID` + `Secret Access Key`；仅管理当前账号下通过百度智能云域名服务购买/托管的域名。
+2. 在页面中点击 **添加条目**，选择服务商。页面会根据后端元数据自动显示对应凭据字段、必填标记和帮助；TTL 提示也会随服务商切换。
+3. 填入该条目代理的域名；同一个条目可以同时维护 IPv4 与 IPv6 域名。所属主域名默认自动探测；账户同时管理父/子域名时，建议在“主域名（可选）”中明确填写。
 4. 选择获取 IP 的方式：
    - 网卡：从指定网卡读取公网地址；
    - URL：请求一个返回公网 IP 的地址；
    - 命令：执行命令并从输出中提取 IP。
-5. 设置 TTL：`0` 表示服务商默认值，或填写 `60–86400` 秒。
+5. 设置 TTL：`0` 表示自动或沿用当前记录；也可以填写服务商允许的秒数。页面会显示所选服务商的允许范围和套餐提示。
 6. 点击 **确定** 回到页面，再点击 **保存配置**。条目会由后端自动分配 ID，内核随后热重载。
 
 密钥只会以 `********` 的形式从后端返回给页面；保持原样保存会沿用旧密钥，清空后保存会删除对应密钥。
+
+各服务商的完整凭据字段、TTL 范围、接口行为和官方文档链接见 [后端仓库的“服务商凭据”说明](https://github.com/2TimesMeta/ddnsync#服务商凭据)。高级用户可以在 `config.json` 的 `credentials` 中使用隐藏字段 `api_base` 覆盖 API 基址（主要用于专用接入点或本地测试，生产环境应使用 HTTPS）。
 
 ### 2. 启用服务
 
@@ -162,7 +172,7 @@ GET  /_temp/ddnsync_log.txt                读取 /tmp/upload/ddnsync_log.txt
 - 配置文件和控制 socket 仅 root 可读写。
 - 页面展示密钥时始终使用掩码；请勿在不可信的设备上打开插件页面。
 - Webhook 的请求头会以明文保存在配置文件中，请注意文件与备份的访问权限。
-- Cloudflare API Token 建议只授予目标 Zone 的最小权限。
+- 各服务商的 API 凭据建议使用最小权限的令牌或子账号；阿里云、腾讯云、华为云优先使用 RAM/CAM/IAM 用户，而不是主账号密钥。
 
 ## 许可证
 

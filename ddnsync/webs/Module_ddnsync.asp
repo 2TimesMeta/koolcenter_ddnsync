@@ -1658,7 +1658,7 @@
 					<div class="ds-field">
 						<label class="ds-field-label" for="editTtl">TTL</label>
 						<input type="number" id="editTtl" class="mc-input" min="0" max="86400" step="1" value="0" inputmode="numeric" />
-						<span class="ds-hint">0 表示使用服务商默认值，或填写 60–86400 秒。该设置对 IPv4 与 IPv6 生效。</span>
+						<span class="ds-hint" id="editTtlHint">0 表示使用服务商默认值，或填写服务商允许的 TTL。该设置对 IPv4 与 IPv6 生效。</span>
 					</div>
 				</div>
 			</div>
@@ -1732,6 +1732,34 @@
 
 	function hasOwn(obj, key) {
 		return Object.prototype.hasOwnProperty.call(obj, key);
+	}
+
+	function providerTtlMeta(providerName) {
+		var meta = providerByName[String(providerName || "")] || {};
+		var min = Number(meta.ttl_min);
+		var max = Number(meta.ttl_max);
+		if (!isFinite(min) || min < 0) {
+			min = 60;
+		}
+		if (!isFinite(max) || max <= 0) {
+			max = 86400;
+		}
+		var help = meta.ttl_help ? String(meta.ttl_help) : "";
+		if (!help) {
+			help = "0 表示使用服务商默认值，或填写 " + min + "–" + max + " 秒。";
+		}
+		return { min: min, max: max, help: help };
+	}
+
+	function updateTtlFieldUI(providerName) {
+		var meta = providerTtlMeta(providerName);
+		$("#editTtl").attr("min", "0").attr("max", String(meta.max));
+		$("#editTtlHint").text(meta.help + " 该设置对 IPv4 与 IPv6 生效。");
+	}
+
+	function ttlErrorMessage(providerName) {
+		var meta = providerTtlMeta(providerName);
+		return "TTL 需为 0 或 " + meta.min + "–" + meta.max + " 之间的整数。";
 	}
 
 	function cloneValue(value) {
@@ -2930,8 +2958,9 @@
 			return err;
 		}
 		var ttl = entry.ttl;
-		if (typeof ttl !== "number" || isNaN(ttl) || Math.floor(ttl) !== ttl || (ttl !== 0 && (ttl < 60 || ttl > 86400))) {
-			return label + " 的 TTL 需为 0 或 60–86400 之间的整数。";
+		var ttlMeta = providerTtlMeta(entry.provider);
+		if (typeof ttl !== "number" || isNaN(ttl) || Math.floor(ttl) !== ttl || (ttl !== 0 && (ttl < ttlMeta.min || ttl > ttlMeta.max))) {
+			return label + " 的 " + ttlErrorMessage(entry.provider);
 		}
 		return "";
 	}
@@ -3182,6 +3211,7 @@
 		}
 		var providerName = editState.entry.provider;
 		var meta = providerByName[providerName];
+		updateTtlFieldUI(providerName);
 		var credentials = editState.entry.credentials;
 		if (!isObject(credentials)) {
 			credentials = {};
@@ -3455,13 +3485,15 @@
 		var v4 = readFamilyForm("V4");
 		var v6 = readFamilyForm("V6");
 		var ttlText = trimStr($("#editTtl").val());
+		var ttlMeta = providerTtlMeta(providerName);
+		var ttlMessage = ttlErrorMessage(providerName);
 		if (!/^\d+$/.test(ttlText)) {
-			showToast("TTL 需为 0 或 60–86400 之间的整数。", "error");
+			showToast(ttlMessage, "error");
 			return;
 		}
 		var ttl = parseInt(ttlText, 10);
-		if (ttl !== 0 && (ttl < 60 || ttl > 86400)) {
-			showToast("TTL 需为 0 或 60–86400 之间的整数。", "error");
+		if (ttl !== 0 && (ttl < ttlMeta.min || ttl > ttlMeta.max)) {
+			showToast(ttlMessage, "error");
 			return;
 		}
 		var wasEdit = editState.index >= 0;
