@@ -1571,8 +1571,8 @@
 	margin-bottom: 10px;
 }
 .ds-panel-intro { flex: 1 1 260px; min-width: 0; }
+.ds-panel-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .ds-panel-title { color: var(--mc-text); font-size: 13px; font-weight: 700; line-height: 1.5; }
-.ds-panel-desc { margin-top: 2px; color: var(--mc-subtext); font-size: 12px; line-height: 1.55; }
 .ds-panel-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
 
 .ds-empty {
@@ -1707,6 +1707,7 @@
 	font-weight: 700;
 	line-height: 1.5;
 }
+.ds-section-title-row { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
 .ds-basic-section-title { margin: 14px 0 2px; }
 .ds-check-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 18px; padding: 2px 0; }
 .ds-entry-enabled-row {
@@ -1731,14 +1732,12 @@
 .ds-family-card .ds-field-label { font-size: 12px; font-weight: 500; color: var(--mc-muted); }
 .ds-family-card .mc-input, .ds-family-card .mc-select { background: var(--mc-input-bg) !important; }
 
-.ds-cred-help { margin-bottom: 6px; color: var(--mc-subtext); font-size: 12px; line-height: 1.65; }
 .ds-cred-hint { margin: 0 0 8px; padding: 7px 9px; border: 1px solid var(--mc-border); border-radius: var(--mc-radius-sm); background: var(--mc-surface-alt); color: var(--mc-subtext); font-size: 11.5px; line-height: 1.6; }
 .ds-cred-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px 14px; }
 .ds-cred-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .ds-input-row { display: flex; align-items: stretch; gap: 6px; }
 .ds-input-row .mc-input { flex: 1; min-width: 0; }
 .ds-secret-toggle { flex: none; min-height: 30px; padding: 4px 9px; }
-.ds-cred-field-help { color: var(--mc-subtext); font-size: 11px; line-height: 1.55; word-break: break-word; }
 
 .ds-foot-hint { margin-right: auto; color: var(--mc-subtext); font-size: 11.5px; line-height: 1.5; text-align: left; }
 .ds-log-modal { width: 820px; }
@@ -2124,8 +2123,11 @@
 													<section id="panelDns" class="ds-tab-panel mc-hidden" role="tabpanel" aria-labelledby="tabDns" aria-hidden="true">
 														<div class="ds-panel-toolbar">
 															<div class="ds-panel-intro">
-																<div class="ds-panel-title">解析条目</div>
-																<div class="ds-panel-desc">每个条目使用一组服务商凭据，可同时管理 IPv4 与 IPv6 域名。</div>
+																<div class="ds-panel-title-row">
+																	<div class="ds-panel-title">解析条目</div>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipDnsPanel" aria-label="查看解析条目说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
+																<div id="tipDnsPanel" class="ds-tip-source" hidden>每个条目使用一组服务商凭据，可同时管理 IPv4 与 IPv6 域名。</div>
 															</div>
 															<button type="button" id="btnAddDns" class="mc-btn mc-btn-primary mc-btn-sm" disabled="disabled">添加条目</button>
 														</div>
@@ -2137,8 +2139,11 @@
 													<section id="panelWebhook" class="ds-tab-panel mc-hidden" role="tabpanel" aria-labelledby="tabWebhook" aria-hidden="true">
 														<div class="ds-panel-toolbar">
 															<div class="ds-panel-intro">
-																<div class="ds-panel-title">通知内容</div>
-																<div class="ds-panel-desc">解析更新成功，或连续失败达到阈值时发送通知；URL 为空时不发送。</div>
+																<div class="ds-panel-title-row">
+																	<div class="ds-panel-title">通知内容</div>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipWebhookPanel" aria-label="查看通知内容说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
+																<div id="tipWebhookPanel" class="ds-tip-source" hidden>解析更新成功，或连续失败达到阈值时发送通知；URL 为空时不发送。</div>
 															</div>
 															<div class="ds-panel-actions">
 																<span class="mc-badge mc-badge-neutral">可选</span>
@@ -2250,24 +2255,37 @@
 			</div>
 			<div class="mc-modal-body ds-modal-scroll">
 				<div class="ds-entry-enabled-row">
-					<label class="ds-family-enable" for="editEntryEnabled"><input type="checkbox" id="editEntryEnabled" />启用该条目</label>
-					<span class="ds-hint">关闭后会跳过该条目的检测与同步，配置和凭据仍会保留。</span>
+					<div class="ds-field-label-row">
+						<label class="ds-family-enable" for="editEntryEnabled"><input type="checkbox" id="editEntryEnabled" />启用该条目</label>
+						<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditEntryEnabled" aria-label="查看条目启用说明" aria-expanded="false" aria-controls="dsTip">?</button>
+					</div>
+					<div id="tipEditEntryEnabled" class="ds-tip-source" hidden>关闭后会跳过该条目的检测与同步，配置和凭据仍会保留。</div>
 				</div>
 				<div class="ds-form-grid">
 					<div class="ds-field">
-						<label class="ds-field-label" for="editName">条目名称</label>
+						<div class="ds-field-label-row">
+							<label class="ds-field-label" for="editName">条目名称</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditName" aria-label="查看条目名称说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
 						<input type="text" id="editName" class="mc-input" maxlength="80" placeholder="例如：家庭宽带回传" autocomplete="off" />
-						<span class="ds-hint">仅用于页面显示，可留空。</span>
+						<div id="tipEditName" class="ds-tip-source" hidden>仅用于页面显示，可留空。</div>
 					</div>
 					<div class="ds-field">
-						<label class="ds-field-label" for="editProvider">DNS 服务商</label>
+						<div class="ds-field-label-row">
+							<label class="ds-field-label" for="editProvider">DNS 服务商</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditProvider" aria-label="查看 DNS 服务商说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
 						<select id="editProvider" class="mc-select"></select>
-						<span class="ds-hint">切换服务商会分别保留已填写的凭据草稿。</span>
+						<div id="tipEditProvider" class="ds-tip-source" hidden>切换服务商会分别保留已填写的凭据草稿。</div>
 					</div>
 				</div>
 
 				<div class="ds-form-section">
-					<div class="ds-section-title">服务商凭据</div>
+					<div class="ds-section-title ds-section-title-row">
+						<span>服务商凭据</span>
+						<button type="button" id="credSectionHelpBtn" class="ds-tip-btn" data-ds-tip-target="tipCredSection" aria-label="查看服务商凭据说明" aria-expanded="false" aria-controls="dsTip">?</button>
+					</div>
+					<div id="tipCredSection" class="ds-tip-source" hidden></div>
 					<div id="editCreds"></div>
 				</div>
 
@@ -2287,25 +2305,37 @@
 								</select>
 							</div>
 							<div class="ds-field" id="editV4InterfaceWrap">
-								<label class="ds-field-label" for="editV4Interface">网卡</label>
+								<div class="ds-field-label-row">
+									<label class="ds-field-label" for="editV4Interface">网卡</label>
+									<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditV4Interface" aria-label="查看 IPv4 网卡说明" aria-expanded="false" aria-controls="dsTip">?</button>
+								</div>
 								<select id="editV4Interface" class="mc-select"></select>
 								<input type="text" id="editV4InterfaceCustom" class="mc-input mc-hidden" maxlength="32" placeholder="手动输入网卡名，例如 ppp0" autocomplete="off" spellcheck="false" />
-								<span class="ds-hint">可选网卡来自当前系统地址列表；也可以选择“手动输入网卡名”。</span>
+								<div id="tipEditV4Interface" class="ds-tip-source" hidden>可选网卡来自当前系统地址列表；也可以选择“手动输入网卡名”。</div>
 							</div>
 							<div class="ds-field mc-hidden" id="editV4UrlWrap">
-								<label class="ds-field-label" for="editV4Url">检测 URL</label>
+								<div class="ds-field-label-row">
+									<label class="ds-field-label" for="editV4Url">检测 URL</label>
+									<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditV4Url" aria-label="查看 IPv4 检测 URL 说明" aria-expanded="false" aria-controls="dsTip">?</button>
+								</div>
 								<input type="text" id="editV4Url" class="mc-input" maxlength="2048" placeholder="https://api.ipify.org" autocomplete="off" spellcheck="false" />
-								<span class="ds-hint">响应文本中必须包含 IPv4 地址。</span>
+								<div id="tipEditV4Url" class="ds-tip-source" hidden>响应文本中必须包含 IPv4 地址。</div>
 							</div>
 							<div class="ds-field mc-hidden" id="editV4CommandWrap">
-								<label class="ds-field-label" for="editV4Command">检测命令</label>
+								<div class="ds-field-label-row">
+									<label class="ds-field-label" for="editV4Command">检测命令</label>
+									<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditV4Command" aria-label="查看 IPv4 检测命令说明" aria-expanded="false" aria-controls="dsTip">?</button>
+								</div>
 								<input type="text" id="editV4Command" class="mc-input" maxlength="1024" placeholder="输出中包含 IPv4 地址的命令" autocomplete="off" spellcheck="false" />
-								<span class="ds-hint">命令最长执行 10 秒，输出中的 IPv4 地址会被提取。</span>
+								<div id="tipEditV4Command" class="ds-tip-source" hidden>命令最长执行 10 秒，输出中的 IPv4 地址会被提取。</div>
 							</div>
 							<div class="ds-field ds-field-span2">
-								<label class="ds-field-label" for="editV4Domains">解析域名</label>
+								<div class="ds-field-label-row">
+									<label class="ds-field-label" for="editV4Domains">解析域名</label>
+									<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditV4Domains" aria-label="查看 IPv4 解析域名说明" aria-expanded="false" aria-controls="dsTip">?</button>
+								</div>
 								<textarea id="editV4Domains" class="mc-input ds-textarea" rows="4" placeholder="每行一个域名，例如 example.com" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-								<span class="ds-hint">每行一个域名，仅支持字母、数字、连字符、下划线和点；IPv4 与 IPv6 可以使用不同域名。</span>
+								<div id="tipEditV4Domains" class="ds-tip-source" hidden>每行一个域名，仅支持字母、数字、连字符、下划线和点；IPv4 与 IPv6 可以使用不同域名。</div>
 							</div>
 						</div>
 					</div>
@@ -2328,25 +2358,37 @@
 								</select>
 							</div>
 							<div class="ds-field" id="editV6InterfaceWrap">
-								<label class="ds-field-label" for="editV6Interface">网卡</label>
+								<div class="ds-field-label-row">
+									<label class="ds-field-label" for="editV6Interface">网卡</label>
+									<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditV6Interface" aria-label="查看 IPv6 网卡说明" aria-expanded="false" aria-controls="dsTip">?</button>
+								</div>
 								<select id="editV6Interface" class="mc-select"></select>
 								<input type="text" id="editV6InterfaceCustom" class="mc-input mc-hidden" maxlength="32" placeholder="手动输入网卡名，例如 br0" autocomplete="off" spellcheck="false" />
-								<span class="ds-hint">可选网卡来自当前系统地址列表；也可以选择“手动输入网卡名”。</span>
+								<div id="tipEditV6Interface" class="ds-tip-source" hidden>可选网卡来自当前系统地址列表；也可以选择“手动输入网卡名”。</div>
 							</div>
 							<div class="ds-field mc-hidden" id="editV6UrlWrap">
-								<label class="ds-field-label" for="editV6Url">检测 URL</label>
+								<div class="ds-field-label-row">
+									<label class="ds-field-label" for="editV6Url">检测 URL</label>
+									<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditV6Url" aria-label="查看 IPv6 检测 URL 说明" aria-expanded="false" aria-controls="dsTip">?</button>
+								</div>
 								<input type="text" id="editV6Url" class="mc-input" maxlength="2048" placeholder="https://api6.ipify.org" autocomplete="off" spellcheck="false" />
-								<span class="ds-hint">响应文本中必须包含 IPv6 地址。</span>
+								<div id="tipEditV6Url" class="ds-tip-source" hidden>响应文本中必须包含 IPv6 地址。</div>
 							</div>
 							<div class="ds-field mc-hidden" id="editV6CommandWrap">
-								<label class="ds-field-label" for="editV6Command">检测命令</label>
+								<div class="ds-field-label-row">
+									<label class="ds-field-label" for="editV6Command">检测命令</label>
+									<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditV6Command" aria-label="查看 IPv6 检测命令说明" aria-expanded="false" aria-controls="dsTip">?</button>
+								</div>
 								<input type="text" id="editV6Command" class="mc-input" maxlength="1024" placeholder="输出中包含 IPv6 地址的命令" autocomplete="off" spellcheck="false" />
-								<span class="ds-hint">命令最长执行 10 秒，输出中的 IPv6 地址会被提取。</span>
+								<div id="tipEditV6Command" class="ds-tip-source" hidden>命令最长执行 10 秒，输出中的 IPv6 地址会被提取。</div>
 							</div>
 							<div class="ds-field ds-field-span2">
-								<label class="ds-field-label" for="editV6Domains">解析域名</label>
+								<div class="ds-field-label-row">
+									<label class="ds-field-label" for="editV6Domains">解析域名</label>
+									<button type="button" class="ds-tip-btn" data-ds-tip-target="tipEditV6Domains" aria-label="查看 IPv6 解析域名说明" aria-expanded="false" aria-controls="dsTip">?</button>
+								</div>
 								<textarea id="editV6Domains" class="mc-input ds-textarea" rows="4" placeholder="每行一个域名，例如 example.com" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-								<span class="ds-hint">每行一个域名，仅支持字母、数字、连字符、下划线和点；IPv4 与 IPv6 可以使用不同域名。</span>
+								<div id="tipEditV6Domains" class="ds-tip-source" hidden>每行一个域名，仅支持字母、数字、连字符、下划线和点；IPv4 与 IPv6 可以使用不同域名。</div>
 							</div>
 						</div>
 					</div>
@@ -2354,14 +2396,16 @@
 
 				<div class="ds-form-grid">
 					<div class="ds-field">
-						<label class="ds-field-label" for="editTtl">TTL</label>
+						<div class="ds-field-label-row">
+							<label class="ds-field-label" for="editTtl">TTL</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="editTtlHint" aria-label="查看 TTL 说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
 						<input type="number" id="editTtl" class="mc-input" min="0" max="86400" step="1" value="0" inputmode="numeric" />
-						<span class="ds-hint" id="editTtlHint">0 表示使用服务商默认值，或填写服务商允许的 TTL。该设置对 IPv4 与 IPv6 生效。</span>
+						<div id="editTtlHint" class="ds-tip-source" hidden>0 表示使用服务商默认值，或填写服务商允许的 TTL。该设置对 IPv4 与 IPv6 生效。</div>
 					</div>
 				</div>
 			</div>
 			<div class="mc-modal-foot">
-				<span class="ds-foot-hint">确定后会修改页面列表，仍需点击“保存配置”写入内核。</span>
 				<button type="button" id="entryCancel" class="mc-btn">取消</button>
 				<button type="button" id="entryConfirm" class="mc-btn mc-btn-primary">确定</button>
 			</div>
@@ -4390,12 +4434,22 @@
 	function addCredentialField($grid, key, label, value, secret, help, required) {
 		credentialFieldSeq += 1;
 		var inputId = "credInput" + credentialFieldSeq;
+		var helpId = inputId + "Help";
 		var $field = $('<div class="ds-cred-field"></div>');
+		var $labelRow = $('<div class="ds-field-label-row"></div>');
 		var $label = $('<label class="ds-cred-label"></label>').attr("for", inputId).text(label);
 		if (required) {
 			$label.append($('<span class="ds-required"></span>').text(" *"));
 		}
-		$field.append($label);
+		$labelRow.append($label);
+		if (help) {
+			$labelRow.append($('<button type="button" class="ds-tip-btn">?</button>')
+				.attr("data-ds-tip-target", helpId)
+				.attr("aria-label", "查看" + label + "说明")
+				.attr("aria-expanded", "false")
+				.attr("aria-controls", "dsTip"));
+		}
+		$field.append($labelRow);
 		var $row = $('<div class="ds-input-row"></div>');
 		var $input = $('<input class="mc-input ds-cred-input" autocomplete="off" spellcheck="false" />')
 			.attr("type", secret ? "password" : "text")
@@ -4408,7 +4462,7 @@
 		}
 		$field.append($row);
 		if (help) {
-			$field.append($('<div class="ds-cred-field-help"></div>').text(help));
+			$field.append($('<div class="ds-tip-source"></div>').attr("id", helpId).prop("hidden", true).text(help));
 		}
 		$grid.append($field);
 	}
@@ -4444,9 +4498,6 @@
 				extras.push(key);
 			}
 		}
-		if (meta && meta.help) {
-			$host.append($('<div class="ds-cred-help"></div>').text(String(meta.help)));
-		}
 		var hasSecret = false;
 		for (var f = 0; f < fields.length; f++) {
 			if (isObject(fields[f]) && fields[f].secret) {
@@ -4458,9 +4509,15 @@
 				hasSecret = true;
 			}
 		}
-		if (hasSecret) {
-			$host.append($('<div class="ds-cred-hint"></div>').text("已保存的密钥只会以 ******** 返回，不会显示明文。保持 ******** 不变即可沿用原密钥；清空并保存会删除该密钥。"));
+		var providerHelp = meta && meta.help ? String(meta.help) : "";
+		var $credTip = $("#tipCredSection").empty();
+		if (providerHelp) {
+			$credTip.append($("<p></p>").text(providerHelp));
 		}
+		if (hasSecret) {
+			$credTip.append($("<p></p>").text("已保存的密钥只会以 ******** 返回，不会显示明文。保持 ******** 不变即可沿用原密钥；清空并保存会删除该密钥。"));
+		}
+		$("#credSectionHelpBtn").toggleClass("mc-hidden", !providerHelp && !hasSecret);
 		var $grid = $('<div class="ds-cred-grid"></div>');
 		var count = 0;
 		for (var j = 0; j < fields.length; j++) {
