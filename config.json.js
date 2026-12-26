@@ -1,7 +1,7 @@
 {
     "author": "2TimesMeta",
-    "build_date": "2026-12-26_16:22:51",
-    "changelog": "新增 deSEC、Porkbun、NameSilo、GoDaddy、NS1、Dynadot、雨云、Eranet、Namecheap、DNSLA、Gcore、EdgeOne、时代互联、阿里云 ESA、Tnet.hk 与自定义 Callback 共 16 家服务商；页面按服务商能力提示并限制 TTL 与 IPv6；修复真实 KoolCenter _api 的 JSON 响应兼容问题。",
+    "build_date": "2026-12-26_16:42:37",
+    "changelog": "新增 deSEC、Porkbun、NameSilo、GoDaddy、NS1、Dynadot、雨云、Eranet、Namecheap、DNSLA、Gcore、EdgeOne、时代互联、阿里云 ESA、Tnet.hk 与自定义 Callback 共 16 家服务商；页面按服务商能力提示并限制 TTL 与 IPv6；修复真实 KoolCenter _api 的 JSON 响应兼容问题；弹窗与确认框统一跟随主题。",
     "description": "DDNSync：轻量级动态域名解析插件，支持 IPv4/IPv6、22 家 DNS 服务商（Cloudflare、阿里云、腾讯云等）、自定义 Callback、Webhook 通知与软件中心管理页面。",
     "home_url": "Module_ddnsync.asp",
     "link": "https://github.com/2TimesMeta/koolcenter_ddnsync",

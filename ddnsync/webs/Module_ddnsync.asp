@@ -46,8 +46,8 @@
 	--mc-input-bg: rgba(15, 22, 26, 0.68);
 	--mc-input-border: rgba(255, 255, 255, 0.2);
 	--mc-input-text: #f8fafc;
-	--mc-ok: #77e7a9;
-	--mc-ok-soft: rgba(34, 197, 94, 0.16);
+	--mc-ok: #86d6ff;
+	--mc-ok-soft: rgba(76, 181, 255, 0.16);
 	--mc-warn: #ffd38a;
 	--mc-warn-soft: rgba(240, 173, 78, 0.15);
 	--mc-err: #ef4444;
@@ -72,7 +72,7 @@
 	--mc-panel-bg: rgba(18, 18, 22, 0.90);
 	--mc-accent: #ff3535;
 	--mc-accent-strong: #cf0a2c;
-	--mc-accent-secondary: #00d68f;
+	--mc-accent-secondary: #ff8a8a;
 	--mc-accent-soft: rgba(255, 53, 53, 0.12);
 	--mc-accent-border: rgba(255, 53, 53, 0.48);
 	--mc-link: #ff959f;
@@ -90,8 +90,8 @@
 	--mc-input-bg: rgba(12, 12, 15, 0.85);
 	--mc-input-border: rgba(255, 255, 255, 0.18);
 	--mc-input-text: #ffffff;
-	--mc-ok: #52dfae;
-	--mc-ok-soft: rgba(0, 214, 143, 0.15);
+	--mc-ok: #ff8a8a;
+	--mc-ok-soft: rgba(255, 53, 53, 0.15);
 	--mc-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
 	--mc-tool-fill: #bd2335;
 	--mc-modal-bg: #18181c;
@@ -149,7 +149,7 @@
 	--mc-panel-bg: rgba(22, 22, 24, 0.92);
 	--mc-accent: #ff9e1b;
 	--mc-accent-strong: #d0982c;
-	--mc-accent-secondary: #00d5ff;
+	--mc-accent-secondary: #ffc266;
 	--mc-accent-soft: rgba(255, 158, 27, 0.14);
 	--mc-accent-border: rgba(255, 158, 27, 0.50);
 	--mc-link: #ffbf64;
@@ -167,8 +167,8 @@
 	--mc-input-bg: rgba(18, 18, 20, 0.90);
 	--mc-input-border: rgba(255, 255, 255, 0.18);
 	--mc-input-text: #ffffff;
-	--mc-ok: #6edfc2;
-	--mc-ok-soft: rgba(0, 213, 255, 0.14);
+	--mc-ok: #ffc266;
+	--mc-ok-soft: rgba(255, 158, 27, 0.15);
 	--mc-shadow: 0 2px 12px rgba(0, 0, 0, 0.36);
 	--mc-tool-fill: #ffc265;
 	--mc-modal-bg: #1c1c1d;
@@ -203,8 +203,8 @@
 	--mc-input-bg: #ffffff;
 	--mc-input-border: #cbd5e1;
 	--mc-input-text: #0f172a;
-	--mc-ok: #137344;
-	--mc-ok-soft: rgba(22, 163, 74, 0.12);
+	--mc-ok: #006ce1;
+	--mc-ok-soft: rgba(0, 108, 225, 0.12);
 	--mc-shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
 	--mc-tool-fill: #0062ca;
 	--mc-modal-bg: #ffffff;
@@ -228,14 +228,14 @@
 #app[skin="TUF"] #FormTitle > tbody > tr > td,
 #app[skin="TUF"] #FormTitle > tr > td {
 	background: var(--mc-panel-bg) !important;
-	border: 1px solid rgba(255, 158, 27, 0.22);
+	border: 1px solid rgba(var(--mc-halo), 0.22);
 }
 #app[skin="TS"] #FormTitle > tbody > tr > td,
 #app[skin="TS"] #FormTitle > tr > td,
 #app[skin="TX"] #FormTitle > tbody > tr > td,
 #app[skin="TX"] #FormTitle > tr > td {
 	background: var(--mc-panel-bg) !important;
-	border: 1px solid rgba(46, 217, 195, 0.24);
+	border: 1px solid rgba(var(--mc-halo), 0.24);
 }
 #app.mc-ui-light #FormTitle > tbody > tr > td,
 #app.mc-ui-light #FormTitle > tr > td {
@@ -345,37 +345,37 @@
 }
 #app[skin="ROG"] .mc-card-hero {
 	background:
-		linear-gradient(to left, #ff3535, #ff3535) left top no-repeat,
-		linear-gradient(to bottom, #ff3535, #ff3535) left top no-repeat,
-		linear-gradient(to left, #ff3535, #ff3535) right top no-repeat,
-		linear-gradient(to bottom, #ff3535, #ff3535) right top no-repeat,
-		linear-gradient(to left, #ff3535, #ff3535) left bottom no-repeat,
-		linear-gradient(to bottom, #ff3535, #ff3535) left bottom no-repeat,
-		linear-gradient(to left, #ff3535, #ff3535) right bottom no-repeat,
-		linear-gradient(to bottom, #ff3535, #ff3535) right bottom no-repeat,
+		linear-gradient(to left, var(--mc-accent), var(--mc-accent)) left top no-repeat,
+		linear-gradient(to bottom, var(--mc-accent), var(--mc-accent)) left top no-repeat,
+		linear-gradient(to left, var(--mc-accent), var(--mc-accent)) right top no-repeat,
+		linear-gradient(to bottom, var(--mc-accent), var(--mc-accent)) right top no-repeat,
+		linear-gradient(to left, var(--mc-accent), var(--mc-accent)) left bottom no-repeat,
+		linear-gradient(to bottom, var(--mc-accent), var(--mc-accent)) left bottom no-repeat,
+		linear-gradient(to left, var(--mc-accent), var(--mc-accent)) right bottom no-repeat,
+		linear-gradient(to bottom, var(--mc-accent), var(--mc-accent)) right bottom no-repeat,
 		var(--mc-surface);
 	background-size: 1px 7px, 7px 1px, 1px 7px, 7px 1px, 1px 7px, 7px 1px, 1px 7px, 7px 1px, 100% 100%;
-	border-color: rgba(255, 53, 53, 0.24);
+	border-color: rgba(var(--mc-halo), 0.24);
 }
 #app[skin="TUF"] .mc-card {
 	background:
-		linear-gradient(to left, #ff9e1b, #ff9e1b) left top no-repeat,
-		linear-gradient(to bottom, #ff9e1b, #ff9e1b) left top no-repeat,
-		linear-gradient(to left, #ff9e1b, #ff9e1b) right top no-repeat,
-		linear-gradient(to bottom, #ff9e1b, #ff9e1b) right top no-repeat,
-		linear-gradient(to left, #ff9e1b, #ff9e1b) left bottom no-repeat,
-		linear-gradient(to bottom, #ff9e1b, #ff9e1b) left bottom no-repeat,
-		linear-gradient(to left, #ff9e1b, #ff9e1b) right bottom no-repeat,
-		linear-gradient(to bottom, #ff9e1b, #ff9e1b) right bottom no-repeat,
+		linear-gradient(to left, var(--mc-accent), var(--mc-accent)) left top no-repeat,
+		linear-gradient(to bottom, var(--mc-accent), var(--mc-accent)) left top no-repeat,
+		linear-gradient(to left, var(--mc-accent), var(--mc-accent)) right top no-repeat,
+		linear-gradient(to bottom, var(--mc-accent), var(--mc-accent)) right top no-repeat,
+		linear-gradient(to left, var(--mc-accent), var(--mc-accent)) left bottom no-repeat,
+		linear-gradient(to bottom, var(--mc-accent), var(--mc-accent)) left bottom no-repeat,
+		linear-gradient(to left, var(--mc-accent), var(--mc-accent)) right bottom no-repeat,
+		linear-gradient(to bottom, var(--mc-accent), var(--mc-accent)) right bottom no-repeat,
 		var(--mc-surface);
 	background-size: 1px 6px, 6px 1px, 1px 6px, 6px 1px, 1px 6px, 6px 1px, 1px 6px, 6px 1px, 100% 100%;
 	border-color: rgba(255, 255, 255, 0.10);
 }
-#app[skin="TUF"] .mc-card-hero { border-color: rgba(255, 158, 27, 0.36); }
+#app[skin="TUF"] .mc-card-hero { border-color: rgba(var(--mc-halo), 0.36); }
 #app[skin="TS"] .mc-card-hero,
 #app[skin="TX"] .mc-card-hero {
-	border-color: rgba(46, 217, 195, 0.42);
-	box-shadow: inset 0 2px 0 0 #2ed9c3, var(--mc-shadow);
+	border-color: var(--mc-accent-border);
+	box-shadow: inset 0 2px 0 0 var(--mc-accent), var(--mc-shadow);
 }
 .mc-card-hero { position: relative; isolation: isolate; padding: 17px 18px 14px; }
 .mc-card-hero:before {
@@ -408,7 +408,7 @@
 	color: var(--mc-muted);
 	white-space: nowrap;
 }
-.mc-status-pill.is-running { background: var(--mc-ok-soft); border-color: rgba(34, 197, 94, 0.24); color: var(--mc-ok); }
+.mc-status-pill.is-running { background: var(--mc-ok-soft); border-color: var(--mc-accent-border); color: var(--mc-ok); }
 .mc-status-pill.is-warn { background: var(--mc-warn-soft); border-color: rgba(245, 158, 11, 0.28); color: var(--mc-warn); }
 .mc-status-pill.is-error { background: var(--mc-err-soft); border-color: rgba(239, 68, 68, 0.28); color: var(--mc-err); }
 .mc-status-pill.is-pending { color: var(--mc-link); }
@@ -483,7 +483,6 @@
 	.mc-mesh .mc-mesh-node { animation: mc-mesh-node 3.4s ease-in-out infinite; }
 	.mc-mesh .mc-mesh-node.n2, .mc-mesh .mc-mesh-node.n4 { animation-delay: -.9s; }
 	.mc-mesh .mc-mesh-node.n3 { animation-delay: -1.8s; }
-	.mc-mesh .mc-cat-eyes { animation: mc-cat-look-around 6s ease-in-out infinite; }
 	.mc-mesh .mc-packet.p1 { animation: mc-p1 6.8s ease-in-out infinite; }
 	.mc-mesh .mc-packet.p2 { animation: mc-p2 6.8s ease-in-out infinite; animation-delay: -2.2s; }
 	.mc-mesh .mc-packet.p3 { animation: mc-p3 6.8s ease-in-out infinite; animation-delay: -4.4s; }
@@ -494,7 +493,6 @@
 @keyframes mc-mesh-flow { to{stroke-dashoffset:-32} }
 @keyframes mc-mesh-core { 0%,100%{transform:scale(.96)} 50%{transform:scale(1.07)} }
 @keyframes mc-mesh-node { 0%,100%{opacity:.35} 50%{opacity:.95} }
-@keyframes mc-cat-look-around { 0%,10%,80%,100%{transform:translate(0,0)} 20%{transform:translate(7px,-5.1px)} 30%{transform:translate(8.2px,3.1px)} 40%{transform:translate(1.6px,7.4px)} 50%{transform:translate(-6.6px,5.1px)} 60%{transform:translate(-7.8px,-2.3px)} 70%{transform:translate(-3.5px,-6.3px)} }
 @keyframes mc-p1 { 0%{opacity:0;transform:translate(74px,43px)} 12%,62%{opacity:1} 100%{opacity:0;transform:translate(101px,45px)} }
 @keyframes mc-p2 { 0%{opacity:0;transform:translate(152px,45px)} 12%,62%{opacity:1} 100%{opacity:0;transform:translate(171px,43px)} }
 @keyframes mc-p3 { 0%{opacity:0;transform:translate(203px,44px)} 12%,62%{opacity:1} 100%{opacity:0;transform:translate(216px,49px)} }
@@ -669,7 +667,7 @@
 .mc-val-wrap { display: inline-flex; align-items: center; gap: 6px; }
 .mc-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--mc-border); border-radius: var(--mc-radius-sm); background: rgba(255,255,255,.07); color: var(--mc-text); cursor: pointer; transition: background .18s, color .18s, border-color .18s; }
 .mc-icon-btn svg { width: 14px; height: 14px; display: block; }
-.mc-icon-btn.mc-add { color: var(--mc-ok); border-color: rgba(34,197,94,.4); }
+.mc-icon-btn.mc-add { color: var(--mc-ok); border-color: var(--mc-accent-border); }
 .mc-icon-btn.mc-add:hover { background: var(--mc-ok-soft); color: #fff; }
 .mc-icon-btn.mc-del { color: var(--mc-accent); border-color: var(--mc-accent-border); }
 .mc-icon-btn.mc-del:hover { background: var(--mc-accent-soft); color: var(--mc-accent); }
@@ -829,9 +827,6 @@
 	color: var(--mc-text);
 	overflow: hidden;
 }
-#app[skin="ROG"] .mc-modal { border-image: linear-gradient(88.88deg, #0a5edb 20%, #db0a2c 86%) 1; }
-#app[skin="TUF"] .mc-modal { border-color: #ff9e1b; }
-#app[skin="TS"] .mc-modal, #app[skin="TX"] .mc-modal { border-color: #2ed9c3; }
 .mc-modal-title { font-size: 14px; font-weight: 700; display: flex; align-items: center; gap: 8px; }
 .mc-modal-head {
 	display: flex;
@@ -926,11 +921,7 @@
 	.mc-dialog-modal { animation: none; }
 }
 
-.mc-switch-sm { width: 36px; height: 20px; }
-.mc-switch-sm .mc-slider:before { width: 14px; height: 14px; }
-.mc-switch-sm input:checked + .mc-slider:before { transform: translateX(16px); }
-.mc-radio { display: inline-flex; align-items: center; gap: 6px; color: var(--mc-text); font-size: 13px; cursor: pointer; }
-.mc-radio input { accent-color: var(--mc-accent); width: 14px; height: 14px; margin: 0; cursor: pointer; }
+
 .mc-input { min-height: 30px; padding: 5px 9px; border: 1px solid var(--mc-input-border) !important; border-radius: var(--mc-radius-sm); background: var(--mc-input-bg) !important; color: var(--mc-input-text) !important; font-family: Consolas,"Microsoft YaHei",monospace; font-size: 12px; outline: none; }
 .mc-control-card { padding: 14px 16px; }
 .mc-setting-row {
@@ -945,6 +936,11 @@
 #app.mc-ui-light .mc-setting-row { border-bottom-color: var(--mc-border); }
 .mc-setting-row:first-child { margin-top: -5px; }
 .mc-setting-row:last-child { border-bottom: none; margin-bottom: -6px; }
+.mc-setting-label { font-size: 14px; font-weight: 600; color: var(--mc-text); }
+.mc-setting-control, .mc-setting-ctrl { display: flex; align-items: center; justify-content: flex-end; gap: 14px; flex-shrink: 0; flex-wrap: wrap; }
+.mc-setting-help { margin: 0; color: var(--mc-subtext); font-size: 12px; }
+
+
 /* ==================== 输入框 / 下拉 / 文本域 ==================== */
 #app .mc-wrap input[type="text"],
 #app .mc-wrap input[type="password"],
@@ -1072,10 +1068,29 @@
 }
 
 
+
 /* ==================== DDNSync 页面补充样式 ==================== */
 /* 软件中心的 #tabMenu 为空时，submenuBlock 的 -140px 上边距会把整页内容拉到视口外。 */
 #app #tabMenu.submenuBlock:empty { margin-top: 0 !important; margin-bottom: 0 !important; }
 #versionBadge #versionText { margin-left: 3px; }
+
+/* 弹窗、遮罩与通知统一使用当前 KoolCenter 皮肤主题；同时让原生控件跟随深浅色。 */
+#app { color-scheme: dark; }
+#app.mc-ui-light { color-scheme: light; }
+#app.mc-ui-light {
+	--mc-warn: #b45309;
+	--mc-warn-soft: rgba(180, 83, 9, 0.10);
+	--mc-err: #dc2626;
+	--mc-err-soft: rgba(220, 38, 38, 0.10);
+}
+#app.mc-ui-light .mc-modal-mask { background: rgba(15, 23, 42, 0.42); }
+#app.mc-ui-light .mc-modal {
+	border-color: var(--mc-accent-border);
+	box-shadow: 0 18px 48px rgba(15, 23, 42, 0.20);
+}
+#app.mc-ui-light .ds-toast { box-shadow: 0 8px 26px rgba(15, 23, 42, 0.16); }
+#app .mc-modal :focus-visible { outline: 2px solid var(--mc-accent); outline-offset: 2px; }
+.ds-modal-scroll, .mc-code-area, .ds-textarea { scrollbar-color: var(--mc-accent-border) transparent; }
 
 .ds-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .ds-brand-icon {
@@ -1257,17 +1272,35 @@
 	line-height: 1.5;
 	white-space: nowrap;
 }
-.ds-pill.is-ok { border-color: rgba(34, 197, 94, 0.28); background: var(--mc-ok-soft); color: var(--mc-ok); }
-.ds-pill.is-warn { border-color: rgba(245, 158, 11, 0.30); background: var(--mc-warn-soft); color: var(--mc-warn); }
-.ds-pill.is-error { border-color: rgba(239, 68, 68, 0.30); background: var(--mc-err-soft); color: var(--mc-err); }
+.ds-pill.is-ok {
+	border-color: var(--mc-ok);
+	border-color: color-mix(in srgb, var(--mc-ok) 30%, transparent);
+	background: var(--mc-ok-soft);
+	color: var(--mc-ok);
+}
+.ds-pill.is-warn {
+	border-color: var(--mc-warn);
+	border-color: color-mix(in srgb, var(--mc-warn) 32%, transparent);
+	background: var(--mc-warn-soft);
+	color: var(--mc-warn);
+}
+.ds-pill.is-error {
+	border-color: var(--mc-err);
+	border-color: color-mix(in srgb, var(--mc-err) 32%, transparent);
+	background: var(--mc-err-soft);
+	color: var(--mc-err);
+}
 .ds-pill.is-muted { color: var(--mc-muted); }
 
-.ds-badge-ok { border-color: rgba(34, 197, 94, 0.30) !important; background: var(--mc-ok-soft) !important; color: var(--mc-ok) !important; }
-.ds-badge-err { border-color: rgba(239, 68, 68, 0.30) !important; background: var(--mc-err-soft) !important; color: var(--mc-err) !important; }
-.ds-badge-warn { border-color: rgba(245, 158, 11, 0.30) !important; background: var(--mc-warn-soft) !important; color: var(--mc-warn) !important; }
+.ds-badge-ok { border-color: var(--mc-ok) !important; border-color: color-mix(in srgb, var(--mc-ok) 32%, transparent) !important; background: var(--mc-ok-soft) !important; color: var(--mc-ok) !important; }
+.ds-badge-err { border-color: var(--mc-err) !important; border-color: color-mix(in srgb, var(--mc-err) 32%, transparent) !important; background: var(--mc-err-soft) !important; color: var(--mc-err) !important; }
+.ds-badge-warn { border-color: var(--mc-warn) !important; border-color: color-mix(in srgb, var(--mc-warn) 32%, transparent) !important; background: var(--mc-warn-soft) !important; color: var(--mc-warn) !important; }
 .ds-badge-pending { border-color: var(--mc-accent-border) !important; background: var(--mc-accent-soft) !important; color: var(--mc-accent) !important; }
 
 .ds-modal-mask { z-index: 10010; }
+.ds-confirm-modal { width: 520px; max-width: 96vw; }
+.ds-confirm-message { white-space: pre-wrap; }
+.ds-confirm-modal .mc-dialog-body { min-height: 72px; }
 .ds-modal-wide { width: 880px; }
 .ds-modal-scroll { overflow-y: auto; gap: 12px; }
 .ds-modal-title-sub { color: var(--mc-subtext); font-size: 11.5px; font-weight: 400; }
@@ -1690,6 +1723,25 @@
 		</div>
 	</div>
 
+	<div id="confirmMask" class="mc-wrap mc-modal-mask mc-dialog-mask mc-hidden" aria-hidden="true">
+		<div id="confirmDialog" class="mc-modal mc-dialog-modal ds-confirm-modal" role="alertdialog" aria-modal="true" aria-labelledby="confirmTitle" aria-describedby="confirmMessage" tabindex="-1">
+			<div class="mc-modal-head mc-dialog-head">
+				<div class="mc-modal-title mc-dialog-title">
+					<span id="confirmBadge" class="mc-dialog-badge" aria-hidden="true">!</span>
+					<span id="confirmTitle" class="mc-dialog-title-text">确认操作</span>
+				</div>
+				<button type="button" id="confirmCloseTop" class="mc-modal-close" title="关闭" aria-label="关闭">&times;</button>
+			</div>
+			<div class="mc-modal-body mc-dialog-body">
+				<div id="confirmMessage" class="mc-dialog-content ds-confirm-message"></div>
+			</div>
+			<div class="mc-modal-foot mc-dialog-foot">
+				<button type="button" id="confirmCancel" class="mc-btn">取消</button>
+				<button type="button" id="confirmOk" class="mc-btn mc-btn-primary">确定</button>
+			</div>
+		</div>
+	</div>
+
 	<div id="toastWrap" class="ds-toast-wrap" aria-live="polite"></div>
 	<div id="footer"></div>
 <script type="text/javascript">
@@ -1714,6 +1766,7 @@
 	var booted = false;
 	var editState = null;
 	var logState = { timer: null, wait: false, onDone: null, startedAt: 0, generation: 0 };
+	var confirmState = null;
 	var bootFailures = {};
 	var lastRenderedStateSig = "__init__";
 	var requestSeq = Math.floor(Math.random() * 1000000);
@@ -1869,6 +1922,84 @@
 				$toast.remove();
 			}, 280);
 		}, delay);
+	}
+
+	function resolveConfirm(confirmed) {
+		if (!confirmState) {
+			return;
+		}
+		var state = confirmState;
+		confirmState = null;
+		$("#confirmMask").addClass("mc-hidden").attr("aria-hidden", "true");
+		if (confirmed) {
+			if (state.onConfirm) {
+				state.onConfirm();
+			}
+		} else if (state.onCancel) {
+			state.onCancel();
+		}
+		var previous = state.previousFocus;
+		if (!confirmState && previous && document.documentElement.contains(previous) &&
+			typeof previous.focus === "function" &&
+			!((typeof previous.closest === "function") && previous.closest(".mc-hidden"))) {
+			try {
+				previous.focus();
+			} catch (e) {
+				// 忽略焦点恢复失败
+			}
+		}
+	}
+
+	function askConfirm(message, onConfirm, onCancel, options) {
+		if (confirmState) {
+			return;
+		}
+		options = isObject(options) ? options : {};
+		var kind = options.kind === "info" ? "info" : "warn";
+		confirmState = {
+			onConfirm: typeof onConfirm === "function" ? onConfirm : null,
+			onCancel: typeof onCancel === "function" ? onCancel : null,
+			previousFocus: document.activeElement
+		};
+		$("#confirmTitle").text(String(options.title || "确认操作"));
+		$("#confirmMessage").text(String(message || ""));
+		$("#confirmOk").text(String(options.okText || "确定"));
+		$("#confirmCancel").text(String(options.cancelText || "取消"));
+		$("#confirmBadge").text(kind === "warn" ? "!" : "?");
+		$("#confirmDialog").toggleClass("is-warn", kind === "warn");
+		$("#confirmMask").removeClass("mc-hidden").attr("aria-hidden", "false");
+		setTimeout(function () {
+			var cancel = document.getElementById("confirmCancel");
+			if (confirmState && cancel) {
+				cancel.focus();
+			}
+		}, 0);
+	}
+
+	function trapConfirmFocus(event) {
+		if (!confirmState || (event.keyCode || event.which) !== 9) {
+			return;
+		}
+		var dialog = document.getElementById("confirmDialog");
+		if (!dialog) {
+			return;
+		}
+		var nodes = dialog.querySelectorAll("button:not([disabled])");
+		if (!nodes.length) {
+			return;
+		}
+		var first = nodes[0];
+		var last = nodes[nodes.length - 1];
+		var active = document.activeElement;
+		if (event.shiftKey) {
+			if (active === first || !dialog.contains(active)) {
+				event.preventDefault();
+				last.focus();
+			}
+		} else if (active === last || !dialog.contains(active)) {
+			event.preventDefault();
+			first.focus();
+		}
 	}
 
 	function setBootFailure(key, message) {
@@ -2728,14 +2859,22 @@
 			$("#masterEnable").prop("checked", isServiceEnabled());
 			return;
 		}
+		var previous = isServiceEnabled();
 		var want = $("#masterEnable").prop("checked");
+		var watchdog = isWatchdogEnabled();
 		if (want && dirty) {
-			if (!window.confirm("当前有未保存的配置修改。启动服务将使用上次保存的配置，是否继续？")) {
-				$("#masterEnable").prop("checked", isServiceEnabled());
-				return;
-			}
+			askConfirm("当前有未保存的配置修改。启动服务将使用上次保存的配置，是否继续？", function () {
+				applyService(1, watchdog, "start");
+			}, function () {
+				$("#masterEnable").prop("checked", previous);
+			}, {
+				title: "启动服务",
+				okText: "继续启动",
+				kind: "warn"
+			});
+			return;
 		}
-		applyService(want ? 1 : 0, isWatchdogEnabled(), want ? "start" : "stop");
+		applyService(want ? 1 : 0, watchdog, want ? "start" : "stop");
 	}
 
 	function onWatchdogToggle() {
@@ -2745,11 +2884,18 @@
 		}
 		var want = $("#watchdogEnable").prop("checked");
 		var enabled = isServiceEnabled();
+		var previous = isWatchdogEnabled();
 		if (enabled && dirty) {
-			if (!window.confirm("当前有未保存的配置修改。重启服务将使用上次保存的配置，是否继续？")) {
-				$("#watchdogEnable").prop("checked", isWatchdogEnabled());
-				return;
-			}
+			askConfirm("当前有未保存的配置修改。重启服务将使用上次保存的配置，是否继续？", function () {
+				applyService(2, want, "watchdog");
+			}, function () {
+				$("#watchdogEnable").prop("checked", previous);
+			}, {
+				title: "调整进程守护",
+				okText: "继续",
+				kind: "warn"
+			});
+			return;
 		}
 		applyService(enabled ? 2 : 0, want, "watchdog");
 	}
@@ -2824,6 +2970,23 @@
 		scheduleStatusRefresh(2200);
 	}
 
+	function requestImmediateUpdate() {
+		updateInFlight = true;
+		updateDirtyUI();
+		apiRequest("update_now", null, null, function (result) {
+			updateInFlight = false;
+			var data = apiData(result, "立即更新请求失败");
+			if (data.ok && data.accepted) {
+				showToast("已通知内核立即检测并同步记录。", "ok");
+				scheduleStatusRefresh(900);
+				scheduleStatusRefresh(2200);
+			} else {
+				showToast(errorText(data, "立即更新请求失败"), "error");
+			}
+			updateDirtyUI();
+		});
+	}
+
 	function updateNow() {
 		if (updateInFlight) {
 			return;
@@ -2845,24 +3008,14 @@
 			return;
 		}
 		if (dirty) {
-			if (!window.confirm("当前有未保存的配置修改。立即更新将使用上次保存的配置，是否继续？")) {
-				return;
-			}
+			askConfirm("当前有未保存的配置修改。立即更新将使用上次保存的配置，是否继续？", requestImmediateUpdate, null, {
+				title: "立即更新",
+				okText: "继续更新",
+				kind: "warn"
+			});
+			return;
 		}
-		updateInFlight = true;
-		updateDirtyUI();
-		apiRequest("update_now", null, null, function (result) {
-			updateInFlight = false;
-			var data = apiData(result, "立即更新请求失败");
-			if (data.ok && data.accepted) {
-				showToast("已通知内核立即检测并同步记录。", "ok");
-				scheduleStatusRefresh(900);
-				scheduleStatusRefresh(2200);
-			} else {
-				showToast(errorText(data, "立即更新请求失败"), "error");
-			}
-			updateDirtyUI();
-		});
+		requestImmediateUpdate();
 	}
 
 	function parseBoundedInt(value, min, max) {
@@ -3538,9 +3691,17 @@
 			return;
 		}
 		if (entryFormSnapshot() !== editState.baseline) {
-			if (!window.confirm("放弃当前 DNS 条目编辑？")) {
-				return;
-			}
+			askConfirm("放弃当前 DNS 条目编辑？", function () {
+				if (editState) {
+					closeEntryModalNow();
+				}
+			}, null, {
+				title: "放弃编辑",
+				okText: "放弃修改",
+				cancelText: "继续编辑",
+				kind: "warn"
+			});
+			return;
 		}
 		closeEntryModalNow();
 	}
@@ -3616,15 +3777,21 @@
 		}
 		var entry = config.dns[index];
 		var name = entry && entry.name ? String(entry.name) : ("条目 " + (index + 1));
-		if (!window.confirm("确定删除 DNS 条目“" + name + "”吗？删除后还需要点击“保存配置”才会生效。")) {
-			return;
-		}
-		config.dns.splice(index, 1);
-		dirty = true;
-		renderDnsList();
-		renderHeroSummary();
-		updateDirtyUI();
-		showToast("已删除条目，请点击“保存配置”提交。", "info", 3500);
+		askConfirm("确定删除 DNS 条目“" + name + "”吗？删除后还需要点击“保存配置”才会生效。", function () {
+			if (!configLoaded || !config || !(config.dns instanceof Array) || index < 0 || index >= config.dns.length) {
+				return;
+			}
+			config.dns.splice(index, 1);
+			dirty = true;
+			renderDnsList();
+			renderHeroSummary();
+			updateDirtyUI();
+			showToast("已删除条目，请点击“保存配置”提交。", "info", 3500);
+		}, null, {
+			title: "删除条目",
+			okText: "删除",
+			kind: "warn"
+		});
 	}
 
 	function isLogOpen() {
@@ -3868,9 +4035,25 @@
 				closeLog();
 			}
 		});
+		$("#confirmOk").on("click", function () {
+			resolveConfirm(true);
+		});
+		$("#confirmCancel, #confirmCloseTop").on("click", function () {
+			resolveConfirm(false);
+		});
+		$("#confirmDialog").on("keydown", trapConfirmFocus);
+		$("#confirmMask").on("click", function (e) {
+			if (e.target === this) {
+				resolveConfirm(false);
+			}
+		});
 		$(document).on("keydown", function (e) {
 			var key = e.keyCode || e.which;
 			if (key !== 27) {
+				return;
+			}
+			if (confirmState) {
+				resolveConfirm(false);
 				return;
 			}
 			if (isLogOpen()) {
