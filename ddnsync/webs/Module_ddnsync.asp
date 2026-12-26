@@ -1209,23 +1209,79 @@
 .ds-hero-core-halo { fill: var(--mc-accent); opacity: .22; }
 .ds-hero-core-spark { fill: var(--ds-hero-v6); }
 
-.ds-hero-tag { opacity: 1; }
-.ds-hero-tag rect {
-	fill: var(--mc-hero-bg);
-	fill-opacity: .78;
+.ds-hero-tether {
+	fill: none;
+	stroke-width: .95;
+	stroke-linecap: round;
+	stroke-dasharray: 1.5 8.5;
+	opacity: .32;
+	vector-effect: non-scaling-stroke;
+}
+.ds-hero-tether.is-v4 { stroke: var(--mc-accent); }
+.ds-hero-tether.is-v6 { stroke: var(--ds-hero-v6); }
+.ds-hero-tether-comet {
+	fill: none;
+	stroke-width: 1.2;
+	stroke-linecap: round;
+	stroke-dasharray: 12 88;
+	opacity: 0;
+	vector-effect: non-scaling-stroke;
+}
+.ds-hero-tether-comet.is-v4 { stroke: var(--mc-accent); }
+.ds-hero-tether-comet.is-v6 { stroke: var(--ds-hero-v6); }
+
+.ds-hero-hub-glow {
+	opacity: .5;
+	transform-box: fill-box;
+	transform-origin: center;
+}
+.ds-hero-hub-halo { fill: var(--mc-accent); opacity: .14; }
+.ds-hero-hub-wave {
+	fill: none;
 	stroke-width: .8;
+	opacity: 0;
+	transform-box: fill-box;
+	transform-origin: center;
+	vector-effect: non-scaling-stroke;
 }
-.ds-hero-tag text {
-	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
-	font-size: 8.5px;
-	font-weight: 700;
-	letter-spacing: .35px;
-	text-anchor: middle;
+.ds-hero-hub-wave.is-v4 { stroke: var(--mc-accent); }
+.ds-hero-hub-wave.is-v6 { stroke: var(--ds-hero-v6); }
+.ds-hero-hub-orbit { transform-box: view-box; transform-origin: 512px 29px; }
+.ds-hero-hub-orbit-line {
+	fill: none;
+	stroke: var(--ds-hero-v6);
+	stroke-width: .8;
+	stroke-dasharray: 2 6;
+	opacity: .5;
+	vector-effect: non-scaling-stroke;
 }
-.ds-hero-tag.is-v4 rect { stroke: var(--mc-accent); stroke-opacity: .55; }
-.ds-hero-tag.is-v4 text { fill: var(--mc-accent); }
-.ds-hero-tag.is-v6 rect { stroke: var(--ds-hero-v6); stroke-opacity: .58; }
-.ds-hero-tag.is-v6 text { fill: var(--ds-hero-v6); }
+.ds-hero-hub-body {
+	fill: var(--mc-hero-bg);
+	fill-opacity: .75;
+	stroke: var(--mc-accent);
+	stroke-width: 1;
+	stroke-opacity: .62;
+	vector-effect: non-scaling-stroke;
+}
+.ds-hero-hub-antenna {
+	fill: none;
+	stroke: var(--mc-accent);
+	stroke-width: 1.05;
+	stroke-linecap: round;
+	opacity: .68;
+	vector-effect: non-scaling-stroke;
+}
+.ds-hero-hub-tip { fill: var(--mc-accent); opacity: .8; }
+.ds-hero-hub-panel {
+	fill: none;
+	stroke: var(--mc-text);
+	stroke-width: .65;
+	stroke-linecap: round;
+	opacity: .26;
+	vector-effect: non-scaling-stroke;
+}
+.ds-hero-hub-led-halo { fill: var(--ds-hero-v6); opacity: .2; }
+.ds-hero-hub-led { fill: var(--ds-hero-v6); opacity: .8; }
 
 .mc-card-hero .ds-stat {
 	background: var(--mc-surface-alt);
@@ -1261,10 +1317,22 @@
 		animation: ds-hero-halo 3.6s ease-in-out infinite;
 		animation-delay: var(--ds-delay, 0s);
 	}
-	.mc-card-hero.is-running .ds-hero-tag {
-		animation: ds-hero-tag 5.8s ease-in-out infinite;
+	.mc-card-hero.is-running .ds-hero-tether {
+		animation: ds-hero-flow 7.2s linear infinite;
 		animation-delay: var(--ds-delay, 0s);
 	}
+	.mc-card-hero.is-running .ds-hero-tether-comet {
+		opacity: .55;
+		animation: ds-hero-comet 7.8s linear infinite;
+		animation-delay: var(--ds-delay, 0s);
+	}
+	.mc-card-hero.is-running .ds-hero-hub-glow { animation: ds-hero-hub-glow 6.2s ease-in-out infinite; }
+	.mc-card-hero.is-running .ds-hero-hub-orbit { animation: ds-hero-spin 26s linear infinite; }
+	.mc-card-hero.is-running .ds-hero-hub-wave {
+		animation: ds-hero-hub-wave 4.8s ease-out infinite;
+		animation-delay: var(--ds-delay, 0s);
+	}
+	.mc-card-hero.is-running .ds-hero-hub-led { animation: ds-hero-led 2.6s ease-in-out infinite; }
 	.mc-card-hero.is-running .ds-hero-sync-arcs { animation: ds-hero-sync 6.4s ease-in-out infinite; }
 }
 @keyframes ds-hero-grid { to { transform: translate(40px, 40px); } }
@@ -1287,8 +1355,17 @@
 	0%, 100% { opacity: .18; transform: scale(.72); }
 	50% { opacity: .64; transform: scale(1.28); }
 }
-@keyframes ds-hero-tag {
-	0%, 100% { opacity: .62; }
+@keyframes ds-hero-hub-glow {
+	0%, 100% { opacity: .38; transform: scale(.94); }
+	50% { opacity: .65; transform: scale(1.06); }
+}
+@keyframes ds-hero-hub-wave {
+	0% { opacity: .45; transform: scale(.62); }
+	65% { opacity: .12; }
+	100% { opacity: 0; transform: scale(1.6); }
+}
+@keyframes ds-hero-led {
+	0%, 100% { opacity: .45; }
 	50% { opacity: 1; }
 }
 @keyframes ds-hero-sync {
@@ -1817,6 +1894,13 @@
 															<path class="ds-hero-comet is-v6" pathLength="100" d="M92 212C222 200 354 204 488 213C604 221 698 212 786 194" style="--ds-delay:-4.5s" />
 														</g>
 
+														<g class="ds-hero-tethers">
+															<path class="ds-hero-tether is-v4" pathLength="100" d="M500 40C492 86 468 138 438 198" />
+															<path class="ds-hero-tether is-v6" pathLength="100" d="M524 40C532 86 572 138 604 190" style="--ds-delay:-2.1s" />
+															<path class="ds-hero-tether-comet is-v4" pathLength="100" d="M500 40C492 86 468 138 438 198" style="--ds-delay:-2.6s" />
+															<path class="ds-hero-tether-comet is-v6" pathLength="100" d="M524 40C532 86 572 138 604 190" style="--ds-delay:-5.1s" />
+														</g>
+
 														<g class="ds-hero-node is-v4" transform="translate(442 19)">
 															<circle class="ds-hero-halo is-v4" r="11" />
 															<circle class="ds-hero-spark" r="1.9" />
@@ -1834,13 +1918,27 @@
 															<circle class="ds-hero-spark" r="1.6" />
 														</g>
 
-														<g class="ds-hero-tag is-v4" transform="translate(486 7)">
-															<rect width="28" height="15" rx="7.5" />
-															<text x="14" y="10.5">A</text>
-														</g>
-														<g class="ds-hero-tag is-v6" transform="translate(520 7)">
-															<rect width="38" height="15" rx="7.5" />
-															<text x="19" y="10.5">AAAA</text>
+														<g class="ds-hero-hub">
+															<circle class="ds-hero-hub-glow" cx="512" cy="29" r="72" fill="url(#dsHeroGlowV6)" />
+															<circle class="ds-hero-hub-halo" cx="512" cy="29" r="30" />
+															<circle class="ds-hero-hub-wave is-v4" cx="512" cy="29" r="27" />
+															<circle class="ds-hero-hub-wave is-v6" cx="512" cy="29" r="27" style="--ds-delay:-2.4s" />
+															<g class="ds-hero-hub-orbit">
+																<ellipse class="ds-hero-hub-orbit-line" cx="512" cy="29" rx="41" ry="14" />
+																<circle class="ds-hero-orbit-dot is-v4" cx="553" cy="29" r="1.8" />
+																<circle class="ds-hero-orbit-dot is-v6" cx="471" cy="29" r="1.8" />
+															</g>
+															<g class="ds-hero-hub-device">
+																<path class="ds-hero-hub-antenna" d="M500 20L496 12" />
+																<path class="ds-hero-hub-antenna" d="M524 20L528 12" />
+																<circle class="ds-hero-hub-tip" cx="495.5" cy="11.4" r="1.1" />
+																<circle class="ds-hero-hub-tip" cx="528.5" cy="11.4" r="1.1" />
+																<rect class="ds-hero-hub-body" x="490" y="19" width="44" height="21" rx="7" />
+																<path class="ds-hero-hub-panel" d="M498 27H524" />
+																<path class="ds-hero-hub-panel" d="M498 33H514" />
+																<circle class="ds-hero-hub-led-halo" cx="526" cy="31" r="4.6" />
+																<circle class="ds-hero-hub-led" cx="526" cy="31" r="1.7" />
+															</g>
 														</g>
 													</svg>
 												</div>
