@@ -1195,6 +1195,79 @@
 .ds-footer-note { margin-right: auto; color: var(--mc-subtext); font-size: 12px; line-height: 1.6; }
 .ds-page-footnote { margin: 2px 2px 6px; color: var(--mc-subtext); font-size: 11.5px; line-height: 1.7; }
 
+/* 基础设置、DNS 解析与 Webhook 使用同一张卡片内的独立标签页。 */
+.ds-tab-card { padding: 0; overflow: hidden; }
+.ds-tabbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 10px;
+	padding: 9px 12px;
+	border-bottom: 1px solid var(--mc-border);
+	background: var(--mc-surface-alt);
+}
+/* TUF 与 ROG 卡片自带四角装饰线，标签栏不覆盖卡片背景。 */
+#app[skin="TUF"] .ds-tabbar,
+#app[skin="ROG"] .ds-tabbar { background: transparent; }
+.ds-tabs {
+	display: flex;
+	flex: 1 1 220px;
+	align-items: center;
+	gap: 4px;
+	min-width: 0;
+	overflow-x: auto;
+	scrollbar-width: none;
+}
+.ds-tabs::-webkit-scrollbar { display: none; }
+.ds-tab {
+	flex: none;
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	min-height: 34px;
+	padding: 6px 14px;
+	border: 1px solid transparent;
+	border-radius: var(--mc-radius-sm);
+	background: transparent;
+	color: var(--mc-subtext);
+	font-family: inherit;
+	font-size: 13px;
+	font-weight: 600;
+	line-height: 1.4;
+	white-space: nowrap;
+	cursor: pointer;
+	transition: color 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+.ds-tab:hover { color: var(--mc-text); background: rgba(var(--mc-halo), 0.16); }
+.ds-tab:focus-visible { outline: 2px solid var(--mc-accent); outline-offset: 2px; }
+.ds-tab.is-active,
+.ds-tab[aria-selected="true"] {
+	border-color: var(--mc-tool-fill);
+	background: var(--mc-tool-fill);
+	color: var(--mc-tool-ink);
+}
+.ds-tab.is-active:hover,
+.ds-tab[aria-selected="true"]:hover {
+	background: var(--mc-tool-fill);
+	color: var(--mc-tool-ink);
+}
+.ds-tabbar #dirtyBadge { flex: none; margin-left: auto; }
+.ds-tab-body { padding: 14px 16px; }
+.ds-tab-panel { min-width: 0; }
+.ds-tab-panel:focus-visible { outline: 2px solid var(--mc-accent); outline-offset: 3px; border-radius: var(--mc-radius-sm); }
+.ds-panel-toolbar {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	flex-wrap: wrap;
+	gap: 8px 12px;
+	margin-bottom: 10px;
+}
+.ds-panel-intro { flex: 1 1 260px; min-width: 0; }
+.ds-panel-title { color: var(--mc-text); font-size: 13px; font-weight: 700; line-height: 1.5; }
+.ds-panel-desc { margin-top: 2px; color: var(--mc-subtext); font-size: 12px; line-height: 1.55; }
+
 .ds-empty {
 	padding: 24px 14px;
 	border: 1px dashed var(--mc-border);
@@ -1495,73 +1568,86 @@
 												</div>
 											</div>
 
-											<div class="mc-card" id="basicCard">
-												<div class="mc-card-head">
-													<div class="mc-card-title">基础设置</div>
+											<div class="mc-card ds-tab-card">
+												<div class="ds-tabbar">
+													<div class="ds-tabs" role="tablist" aria-label="设置分类">
+														<button type="button" id="tabBasic" class="ds-tab is-active" role="tab" aria-selected="true" aria-controls="panelBasic" data-ds-tab="basic" tabindex="0">基础设置</button>
+														<button type="button" id="tabDns" class="ds-tab" role="tab" aria-selected="false" aria-controls="panelDns" data-ds-tab="dns" tabindex="-1">DNS 解析</button>
+														<button type="button" id="tabWebhook" class="ds-tab" role="tab" aria-selected="false" aria-controls="panelWebhook" data-ds-tab="webhook" tabindex="-1">Webhook</button>
+													</div>
 													<span id="dirtyBadge" class="mc-badge mc-badge-neutral mc-hidden">有未保存修改</span>
 												</div>
-												<div class="mc-setting-list">
-													<div class="mc-setting-row">
-														<div class="mc-setting-info">
-															<div class="mc-setting-title">检测间隔</div>
-															<div class="mc-setting-desc">每次检测本地或远程 IP 的间隔，范围 1–36000 秒。</div>
+												<div class="ds-tab-body">
+													<section id="panelBasic" class="ds-tab-panel" role="tabpanel" aria-labelledby="tabBasic">
+														<div class="mc-setting-list">
+															<div class="mc-setting-row">
+																<div class="mc-setting-info">
+																	<div class="mc-setting-title">检测间隔</div>
+																	<div class="mc-setting-desc">每次检测本地或远程 IP 的间隔，范围 1–36000 秒。</div>
+																</div>
+																<div class="mc-setting-ctrl">
+																	<input type="number" id="intervalSecs" class="mc-input mc-input-num" min="1" max="36000" step="1" value="300" inputmode="numeric" aria-label="检测间隔（秒）" />
+																	<span class="mc-unit">秒</span>
+																</div>
+															</div>
+															<div class="mc-setting-row">
+																<div class="mc-setting-info">
+																	<div class="mc-setting-title">服务商核对间隔</div>
+																	<div class="mc-setting-desc">IP 未变化时，每检测指定次数后向 DNS 服务商核对一次记录，范围 1–10000 次。</div>
+																</div>
+																<div class="mc-setting-ctrl">
+																	<input type="number" id="cacheTimes" class="mc-input mc-input-num" min="1" max="10000" step="1" value="5" inputmode="numeric" aria-label="服务商核对间隔（次）" />
+																	<span class="mc-unit">次</span>
+																</div>
+															</div>
 														</div>
-														<div class="mc-setting-ctrl">
-															<input type="number" id="intervalSecs" class="mc-input mc-input-num" min="1" max="36000" step="1" value="300" inputmode="numeric" aria-label="检测间隔（秒）" />
-															<span class="mc-unit">秒</span>
-														</div>
-													</div>
-													<div class="mc-setting-row">
-														<div class="mc-setting-info">
-															<div class="mc-setting-title">服务商核对间隔</div>
-															<div class="mc-setting-desc">IP 未变化时，每检测指定次数后向 DNS 服务商核对一次记录，范围 1–10000 次。</div>
-														</div>
-														<div class="mc-setting-ctrl">
-															<input type="number" id="cacheTimes" class="mc-input mc-input-num" min="1" max="10000" step="1" value="5" inputmode="numeric" aria-label="服务商核对间隔（次）" />
-															<span class="mc-unit">次</span>
-														</div>
-													</div>
-												</div>
-												<div class="ds-card-note">配置保存后会通知正在运行的内核热重载，无需手动重启服务。</div>
-											</div>
+														<div class="ds-card-note">配置保存后会通知正在运行的内核热重载，无需手动重启服务。</div>
+													</section>
 
-											<div class="mc-card" id="dnsCard">
-												<div class="mc-card-head">
-													<div class="mc-card-title">DNS 解析</div>
-													<button type="button" id="btnAddDns" class="mc-btn mc-btn-primary mc-btn-sm" disabled="disabled">添加条目</button>
-												</div>
-												<div id="dnsList">
-													<div class="ds-empty"><strong>正在加载配置</strong><span>请稍候…</span></div>
-												</div>
-												<div class="ds-card-note">每个条目使用一组服务商凭据，可同时管理 IPv4 与 IPv6 域名。编辑条目后请点击“保存配置”。</div>
-											</div>
+													<section id="panelDns" class="ds-tab-panel mc-hidden" role="tabpanel" aria-labelledby="tabDns" aria-hidden="true">
+														<div class="ds-panel-toolbar">
+															<div class="ds-panel-intro">
+																<div class="ds-panel-title">解析条目</div>
+																<div class="ds-panel-desc">每个条目使用一组服务商凭据，可同时管理 IPv4 与 IPv6 域名。</div>
+															</div>
+															<button type="button" id="btnAddDns" class="mc-btn mc-btn-primary mc-btn-sm" disabled="disabled">添加条目</button>
+														</div>
+														<div id="dnsList">
+															<div class="ds-empty"><strong>正在加载配置</strong><span>请稍候…</span></div>
+														</div>
+														<div class="ds-card-note">编辑或删除条目前后，请点击“保存配置”写入内核。</div>
+													</section>
 
-											<div class="mc-card" id="webhookCard">
-												<div class="mc-card-head">
-													<div class="mc-card-title">Webhook 通知</div>
-													<span class="mc-badge mc-badge-neutral">可选</span>
+													<section id="panelWebhook" class="ds-tab-panel mc-hidden" role="tabpanel" aria-labelledby="tabWebhook" aria-hidden="true">
+														<div class="ds-panel-toolbar">
+															<div class="ds-panel-intro">
+																<div class="ds-panel-title">通知内容</div>
+																<div class="ds-panel-desc">解析更新成功，或连续失败达到第 3 次时发送通知；URL 为空时不发送。</div>
+															</div>
+															<span class="mc-badge mc-badge-neutral">可选</span>
+														</div>
+														<div class="ds-form-grid">
+															<div class="ds-field ds-field-span2">
+																<label class="ds-field-label" for="webhookUrl">Webhook URL</label>
+																<input type="text" id="webhookUrl" class="mc-input" maxlength="2048" placeholder="https://example.com/hook" autocomplete="off" spellcheck="false" />
+																<span class="ds-hint">为空表示不发送通知；支持在 URL 中使用占位符。</span>
+															</div>
+															<div class="ds-field ds-field-span2">
+																<label class="ds-field-label" for="webhookBody">请求正文</label>
+																<textarea id="webhookBody" class="mc-input ds-textarea ds-textarea-tall" rows="5" placeholder="例如：当前 IPv4 是 #{ipv4Addr}，结果 #{ipv4Result}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+																<span class="ds-hint">正文为空时发送 GET 请求，非空时发送 POST 请求；合法 JSON 会自动使用 application/json。</span>
+															</div>
+															<div class="ds-field ds-field-span2">
+																<label class="ds-field-label" for="webhookHeaders">请求头</label>
+																<textarea id="webhookHeaders" class="mc-input ds-textarea" rows="4" placeholder="Authorization: Bearer xxxx&#10;X-Custom: value" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+																<span class="ds-hint">每行一条，格式为 <code>Key: Value</code>。请求头名称不区分大小写，重复名称会被拒绝。</span>
+															</div>
+														</div>
+														<div class="ds-help" style="margin-top:10px;">
+															可用占位符：<code>#{ipv4Addr}</code>、<code>#{ipv4Result}</code>、<code>#{ipv4Domains}</code>、<code>#{ipv6Addr}</code>、<code>#{ipv6Result}</code>、<code>#{ipv6Domains}</code>、<code>#{timestamp}</code>；结果取值为“成功 / 失败 / 未改变”，多个域名以英文逗号分隔。
+														</div>
+													</section>
 												</div>
-												<div class="ds-form-grid">
-													<div class="ds-field ds-field-span2">
-														<label class="ds-field-label" for="webhookUrl">Webhook URL</label>
-														<input type="text" id="webhookUrl" class="mc-input" maxlength="2048" placeholder="https://example.com/hook" autocomplete="off" spellcheck="false" />
-														<span class="ds-hint">为空表示不发送通知；支持在 URL 中使用占位符。</span>
-													</div>
-													<div class="ds-field ds-field-span2">
-														<label class="ds-field-label" for="webhookBody">请求正文</label>
-														<textarea id="webhookBody" class="mc-input ds-textarea ds-textarea-tall" rows="5" placeholder="例如：当前 IPv4 是 #{ipv4Addr}，结果 #{ipv4Result}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-														<span class="ds-hint">正文为空时发送 GET 请求，非空时发送 POST 请求；合法 JSON 会自动使用 application/json。</span>
-													</div>
-													<div class="ds-field ds-field-span2">
-														<label class="ds-field-label" for="webhookHeaders">请求头</label>
-														<textarea id="webhookHeaders" class="mc-input ds-textarea" rows="4" placeholder="Authorization: Bearer xxxx&#10;X-Custom: value" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-														<span class="ds-hint">每行一条，格式为 <code>Key: Value</code>。请求头名称不区分大小写，重复名称会被拒绝。</span>
-													</div>
-												</div>
-												<div class="ds-help" style="margin-top:10px;">
-													可用占位符：<code>#{ipv4Addr}</code>、<code>#{ipv4Result}</code>、<code>#{ipv4Domains}</code>、<code>#{ipv6Addr}</code>、<code>#{ipv6Result}</code>、<code>#{ipv6Domains}</code>、<code>#{timestamp}</code>；结果取值为“成功 / 失败 / 未改变”，多个域名以英文逗号分隔。
-												</div>
-												<div class="ds-card-note">当解析记录更新成功，或连续失败达到第 3 次时，后端会发送通知；单独的“记录无变化”不会触发通知。</div>
 											</div>
 
 											<div class="ds-footer-actions">
@@ -1773,6 +1859,12 @@
 	var credentialFieldSeq = 0;
 	var LOG_END_MARKER = "DD01N05S";
 	var API_B64_PREFIX = "B64JSON:";
+	var settingsTabDefs = [
+		{ name: "basic", tabId: "tabBasic", panelId: "panelBasic" },
+		{ name: "dns", tabId: "tabDns", panelId: "panelDns" },
+		{ name: "webhook", tabId: "tabWebhook", panelId: "panelWebhook" }
+	];
+	var activeSettingsTab = "basic";
 
 	function trimStr(value) {
 		if (value === null || typeof value === "undefined") {
@@ -2251,6 +2343,74 @@
 		}
 	}
 
+	function settingsTabIndex(name) {
+		for (var i = 0; i < settingsTabDefs.length; i++) {
+			if (settingsTabDefs[i].name === name) {
+				return i;
+			}
+		}
+		return -1;
+	}
+
+	function activateSettingsTab(name, moveFocus) {
+		var targetIndex = settingsTabIndex(name);
+		if (targetIndex < 0) {
+			return;
+		}
+		activeSettingsTab = settingsTabDefs[targetIndex].name;
+		for (var i = 0; i < settingsTabDefs.length; i++) {
+			var def = settingsTabDefs[i];
+			var selected = i === targetIndex;
+			var $tab = $("#" + def.tabId);
+			var $panel = $("#" + def.panelId);
+			$tab.toggleClass("is-active", selected)
+				.attr("aria-selected", selected ? "true" : "false")
+				.attr("tabindex", selected ? "0" : "-1");
+			$panel.toggleClass("mc-hidden", !selected)
+				.attr("aria-hidden", selected ? "false" : "true");
+		}
+		if (moveFocus) {
+			$("#" + settingsTabDefs[targetIndex].tabId).trigger("focus");
+		}
+	}
+
+	function onSettingsTabKeydown(e) {
+		if (e.altKey || e.ctrlKey || e.metaKey) {
+			return;
+		}
+		var key = e.key || "";
+		var keyCode = e.keyCode || e.which || 0;
+		var index = settingsTabIndex(activeSettingsTab);
+		if (index < 0) {
+			return;
+		}
+		var next = -1;
+		if (key === "ArrowRight" || keyCode === 39) {
+			next = (index + 1) % settingsTabDefs.length;
+		} else if (key === "ArrowLeft" || keyCode === 37) {
+			next = (index + settingsTabDefs.length - 1) % settingsTabDefs.length;
+		} else if (key === "Home" || keyCode === 36) {
+			next = 0;
+		} else if (key === "End" || keyCode === 35) {
+			next = settingsTabDefs.length - 1;
+		}
+		if (next < 0) {
+			return;
+		}
+		e.preventDefault();
+		activateSettingsTab(settingsTabDefs[next].name, true);
+	}
+
+	function settingsTabForErrorMessage(message) {
+		if (message.indexOf("Webhook") === 0 || message.indexOf("请求头") === 0) {
+			return "webhook";
+		}
+		if (message.indexOf("DNS 条目") === 0) {
+			return "dns";
+		}
+		return "basic";
+	}
+
 	function init() {
 		if (booted) {
 			return;
@@ -2263,6 +2423,7 @@
 				// 菜单渲染失败不应阻止插件表单初始化
 			}
 		}
+		activateSettingsTab("basic", false);
 		register_event();
 		applyThemeContrast();
 		setTimeout(applyThemeContrast, 60);
@@ -3249,7 +3410,9 @@
 		try {
 			payload = buildConfigPayload();
 		} catch (err) {
-			showToast(String(err), "error");
+			var message = String(err);
+			activateSettingsTab(settingsTabForErrorMessage(message), false);
+			showToast(message, "error");
 			return;
 		}
 		var encoded;
@@ -3977,6 +4140,10 @@
 	function register_event() {
 		$("#masterEnable").on("change", onMasterToggle);
 		$("#watchdogEnable").on("change", onWatchdogToggle);
+		$(".ds-tabs").on("click", ".ds-tab", function () {
+			activateSettingsTab(String($(this).attr("data-ds-tab") || ""), false);
+		});
+		$(".ds-tabs").on("keydown", ".ds-tab", onSettingsTabKeydown);
 		$("#btnAddDns").on("click", function () {
 			openEntryModal(-1);
 		});
