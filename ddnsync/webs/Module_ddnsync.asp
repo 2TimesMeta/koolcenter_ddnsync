@@ -64,6 +64,10 @@
 	--mc-switch-track: #225c71;
 	--mc-switch-edge: #63b4d4;
 	--mc-switch-knob: #a8ddf6;
+	--mc-signal-ok: #22c55e;
+	--mc-signal-warn: #f59e0b;
+	--mc-signal-error: #ef4444;
+	--mc-signal-pending: #94a3b8;
 }
 #app[skin="ROG"] {
 	--mc-radius: 0px;
@@ -249,10 +253,11 @@
 .mc-wrap a { color: var(--mc-link); text-decoration: none; }
 .mc-wrap a:hover { text-decoration: underline; }
 .mc-wrap a.mc-btn:hover { text-decoration: none; }
-.mc-wrap code { color: var(--mc-accent); font: 12px Consolas, monospace; }
-.mc-wrap em { font-style: normal; color: var(--mc-accent); }
+.mc-wrap code { color: var(--mc-text); font: 12px Consolas, monospace; }
+.mc-wrap em { font-style: normal; color: var(--mc-text); font-weight: 600; }
 .mc-wrap i { color: var(--mc-muted) !important; font-style: normal !important; }
 .mc-wrap font { color: inherit !important; }
+.mc-wrap .mc-client-offline { color: var(--mc-muted) !important; }
 .mc-hidden { display: none !important; }
 
 /* ==================== Header ==================== */
@@ -286,7 +291,7 @@
 	font-weight: 600;
 	border: 1px solid var(--mc-accent-border);
 	background: var(--mc-accent-soft) !important;
-	color: var(--mc-accent) !important;
+	color: var(--mc-text) !important;
 	white-space: nowrap;
 }
 .mc-badge-neutral { border-color: var(--mc-border); background: var(--mc-surface-alt) !important; color: var(--mc-muted) !important; }
@@ -310,7 +315,7 @@
 .mc-notice p { margin: 0; }
 .mc-notice p:empty, .mc-notice p:only-child:empty { display: none; }
 .mc-notice strong { color: var(--mc-text); }
-.mc-notice em { color: var(--mc-accent); font-style: normal; }
+.mc-notice em { color: var(--mc-text); font-style: normal; font-weight: 600; }
 
 /* ==================== Cards ==================== */
 .mc-card {
@@ -400,15 +405,15 @@
 	color: var(--mc-muted);
 	white-space: nowrap;
 }
-.mc-status-pill.is-running { background: var(--mc-ok-soft); border-color: var(--mc-accent-border); color: var(--mc-ok); }
-.mc-status-pill.is-warn { background: var(--mc-warn-soft); border-color: var(--mc-accent-border); color: var(--mc-warn); }
-.mc-status-pill.is-error { background: var(--mc-err-soft); border-color: var(--mc-accent-border); color: var(--mc-err); }
-.mc-status-pill.is-pending { color: var(--mc-link); }
-.mc-dot { width: 7px; height: 7px; border-radius: 50%; background: #64748b !important; flex-shrink: 0; transition: all 0.25s ease; }
-.mc-dot.running { background: var(--mc-ok) !important; }
-.mc-dot.warn { background: var(--mc-warn) !important; }
-.mc-dot.error { background: var(--mc-err) !important; }
-.mc-dot.pending { background: var(--mc-link) !important; }
+.mc-status-pill.is-running { background: var(--mc-ok-soft); border-color: var(--mc-accent-border); color: var(--mc-text); }
+.mc-status-pill.is-warn { background: var(--mc-warn-soft); border-color: var(--mc-accent-border); color: var(--mc-text); }
+.mc-status-pill.is-error { background: var(--mc-err-soft); border-color: var(--mc-accent-border); color: var(--mc-text); }
+.mc-status-pill.is-pending { color: var(--mc-text); }
+.mc-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--mc-signal-pending) !important; flex-shrink: 0; transition: all 0.25s ease; }
+.mc-dot.running { background: var(--mc-signal-ok) !important; }
+.mc-dot.warn { background: var(--mc-signal-warn) !important; }
+.mc-dot.error { background: var(--mc-signal-error) !important; }
+.mc-dot.pending { background: var(--mc-signal-pending) !important; }
 .mc-master-switch { display: inline-flex; align-items: center; gap: 10px; padding: 5px 0 5px 8px; cursor: pointer; user-select: none; }
 .mc-master-switch-label { font-size: 13px; font-weight: 600; color: var(--mc-text); }
 .mc-switch { position: relative; display: inline-block; width: 42px; height: 22px; flex-shrink: 0; }
@@ -435,8 +440,8 @@
 .mc-switch input:checked + .mc-slider { background: var(--mc-switch-on) !important; border-color: var(--mc-accent); }
 .mc-switch input:checked + .mc-slider:before { transform: translateX(20px); }
 .mc-status-lines { display: grid; gap: 4px; margin-top: 12px; color: var(--mc-muted); font-size: 12px; line-height: 1.6; }
-#merlinclash_core_version { color: var(--mc-accent); font-weight: 600; }
-#clash_state1 { color: var(--mc-accent); }
+#merlinclash_core_version { color: var(--mc-text); font-weight: 600; }
+#clash_state1 { color: var(--mc-text); }
 .mc-hero-meta-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; }
 .mc-hero-yaml { display: inline-flex; align-items: center; gap: 8px; }
 #zash + .mc-hero-yaml { margin-left: 20px; }
@@ -446,6 +451,7 @@
 .mc-divider { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--mc-border); }
 .mc-connectivity p { margin: 3px 0; }
 .mc-connectivity .ip-title { color: var(--mc-subtext); font-weight: 600; }
+.mc-connectivity .mc-conn-status { color: var(--mc-text); font-weight: 600; }
 
 /* ==================== 顶部网络动画 ==================== */
 .mc-mesh {
@@ -649,7 +655,7 @@
 .mc-upload-file.is-selected { color: var(--mc-text); }
 .mc-upload-box .mc-btn[disabled] { opacity: .55; cursor: not-allowed; }
 #mc_rule_template_row .mc-setting-ctrl { max-width: 400px; min-width: 0; }
-.mc-inline-status { color: var(--mc-accent); font-size: 12px; font-weight: 400; }
+.mc-inline-status { color: var(--mc-text); font-size: 12px; font-weight: 400; }
 .mc-val-wrap { display: inline-flex; align-items: center; gap: 6px; }
 .mc-icon-btn { display: inline-flex; align-items: center; justify-content: center; width: 26px; height: 26px; padding: 0; border: 1px solid var(--mc-border); border-radius: var(--mc-radius-sm); background: rgba(255,255,255,.07); color: var(--mc-text); cursor: pointer; transition: background .18s, color .18s, border-color .18s; }
 .mc-icon-btn svg { width: 14px; height: 14px; display: block; }
@@ -887,8 +893,10 @@
 .mc-dialog-content a:hover { color: var(--mc-accent); }
 .mc-dialog-note { color: var(--mc-muted); font-size: 12px; line-height: 1.7; }
 .mc-hint-content { line-height: 1.85; }
-.mc-hint-content .mc-hint-accent { color: var(--mc-accent); font-weight: 600; }
-.mc-hint-content .mc-hint-info { color: var(--mc-link); }
+.mc-hint-content .mc-hint-accent { color: var(--mc-text); font-weight: 600; }
+.mc-hint-content .mc-hint-info { color: var(--mc-text); }
+.mc-hint-content a .mc-hint-accent,
+.mc-hint-content a .mc-hint-info { color: var(--mc-link); }
 .mc-dialog-foot { gap: 8px; }
 .mc-dialog-foot .mc-btn { min-width: 84px; }
 .mc-dialog-modal :focus-visible { outline: 2px solid var(--mc-accent); outline-offset: 2px; }
@@ -1061,8 +1069,18 @@
 #versionBadge #versionText { margin-left: 3px; }
 
 /* 弹窗、遮罩与通知统一使用当前 KoolCenter 皮肤主题；同时让原生控件跟随深浅色。 */
-#app { color-scheme: dark; }
-#app.mc-ui-light { color-scheme: light; }
+#app {
+	color-scheme: dark;
+	--ds-hero-v6: #5ad9e6;
+	--ds-hero-motion-idle: .36;
+	--ds-hero-motion-live: .92;
+}
+#app.mc-ui-light {
+	color-scheme: light;
+	--ds-hero-v6: #0f7490;
+	--ds-hero-motion-idle: .28;
+	--ds-hero-motion-live: .64;
+}
 
 /* 状态语义色：绿色正常/运行，黄色警告/暂停，红色错误/未运行。 */
 #app {
@@ -1107,6 +1125,176 @@
 .ds-hero-meta { color: var(--mc-subtext); font-size: 12px; line-height: 1.5; }
 .ds-hero-toggles { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; }
 .ds-hero-note { color: var(--mc-subtext); font-size: 12px; line-height: 1.5; }
+
+/* ==================== 主信息栏 DDNS 双栈网络动画（内联 SVG，无位图） ==================== */
+.ds-hero-motion {
+	position: absolute;
+	top: 1px;
+	left: 1px;
+	width: calc(100% - 2px);
+	height: calc(100% - 2px);
+	z-index: -1;
+	overflow: hidden;
+	border-radius: inherit;
+	pointer-events: none;
+	color: var(--mc-text);
+	opacity: var(--ds-hero-motion-idle);
+	transition: opacity .45s ease;
+}
+.mc-card-hero.is-running .ds-hero-motion { opacity: var(--ds-hero-motion-live); }
+.ds-hero-scene { display: block; width: 100%; height: 100%; }
+.ds-hero-grid { transform-box: view-box; transform-origin: 0 0; }
+.ds-hero-aurora { pointer-events: none; transform-box: fill-box; transform-origin: center; opacity: .7; }
+.ds-hero-aurora-v6 { opacity: .58; }
+.ds-hero-grid-dot { fill: var(--mc-text); opacity: .16; }
+.ds-hero-stop-v4 { stop-color: var(--mc-accent); }
+.ds-hero-stop-v6 { stop-color: var(--ds-hero-v6); }
+.ds-hero-arrowhead { fill: var(--mc-accent); }
+
+.ds-hero-flow {
+	fill: none;
+	stroke-width: 1;
+	stroke-linecap: round;
+	stroke-dasharray: 2 8;
+	opacity: .48;
+	vector-effect: non-scaling-stroke;
+}
+.ds-hero-flow.is-v4 { stroke: var(--mc-accent); }
+.ds-hero-flow.is-v6 { stroke: var(--ds-hero-v6); }
+.ds-hero-comet {
+	fill: none;
+	stroke-width: 1.8;
+	stroke-linecap: round;
+	stroke-dasharray: 14 86;
+	opacity: 0;
+	vector-effect: non-scaling-stroke;
+}
+.ds-hero-comet.is-v4 { stroke: var(--mc-accent); }
+.ds-hero-comet.is-v6 { stroke: var(--ds-hero-v6); }
+.ds-hero-halo { opacity: .22; }
+.ds-hero-halo.is-v4 { fill: var(--mc-accent); }
+.ds-hero-halo.is-v6 { fill: var(--ds-hero-v6); }
+.ds-hero-spark { fill: var(--mc-text); }
+
+.ds-hero-globe-fill { opacity: .85; }
+.ds-hero-globe-lines {
+	fill: none;
+	stroke: var(--mc-accent);
+	stroke-width: .85;
+	opacity: .35;
+	vector-effect: non-scaling-stroke;
+}
+.ds-hero-globe-lines circle, .ds-hero-globe-lines ellipse { vector-effect: non-scaling-stroke; }
+.ds-hero-orbit, .ds-hero-sweep { transform-box: view-box; transform-origin: 664px 78px; }
+.ds-hero-orbit-line {
+	fill: none;
+	stroke: var(--ds-hero-v6);
+	stroke-width: .85;
+	stroke-dasharray: 2 7;
+	opacity: .42;
+	vector-effect: non-scaling-stroke;
+}
+.ds-hero-orbit-dot { opacity: .8; }
+.ds-hero-orbit-dot.is-v4 { fill: var(--mc-accent); }
+.ds-hero-orbit-dot.is-v6 { fill: var(--ds-hero-v6); }
+.ds-hero-sync-arc {
+	fill: none;
+	stroke: var(--mc-accent);
+	stroke-width: .9;
+	stroke-dasharray: 4 6;
+	opacity: .32;
+	vector-effect: non-scaling-stroke;
+}
+.ds-hero-sweep path { opacity: .65; }
+.ds-hero-core-halo { fill: var(--mc-accent); opacity: .22; }
+.ds-hero-core-spark { fill: var(--ds-hero-v6); }
+
+.ds-hero-tag { opacity: 1; }
+.ds-hero-tag rect {
+	fill: var(--mc-hero-bg);
+	fill-opacity: .78;
+	stroke-width: .8;
+}
+.ds-hero-tag text {
+	font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+	font-size: 8.5px;
+	font-weight: 700;
+	letter-spacing: .35px;
+	text-anchor: middle;
+}
+.ds-hero-tag.is-v4 rect { stroke: var(--mc-accent); stroke-opacity: .55; }
+.ds-hero-tag.is-v4 text { fill: var(--mc-accent); }
+.ds-hero-tag.is-v6 rect { stroke: var(--ds-hero-v6); stroke-opacity: .58; }
+.ds-hero-tag.is-v6 text { fill: var(--ds-hero-v6); }
+
+.mc-card-hero .ds-stat {
+	background: var(--mc-surface-alt);
+	background: color-mix(in srgb, var(--mc-surface-alt) 78%, transparent);
+}
+#app.mc-ui-light .mc-card-hero .ds-stat {
+	background: var(--mc-surface-alt);
+	background: color-mix(in srgb, var(--mc-surface-alt) 84%, transparent);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	.mc-card-hero.is-running .ds-hero-grid { animation: ds-hero-grid 28s linear infinite; }
+	.mc-card-hero.is-running .ds-hero-aurora-v4 { animation: ds-hero-aurora-v4 18s ease-in-out infinite; }
+	.mc-card-hero.is-running .ds-hero-aurora-v6 {
+		animation: ds-hero-aurora-v6 23s ease-in-out infinite;
+		animation-delay: var(--ds-delay, 0s);
+	}
+	.mc-card-hero.is-running .ds-hero-flow {
+		animation: ds-hero-flow 5.2s linear infinite;
+		animation-delay: var(--ds-delay, 0s);
+	}
+	.mc-card-hero.is-running .ds-hero-comet {
+		opacity: .92;
+		animation: ds-hero-comet 5.6s linear infinite;
+		animation-delay: var(--ds-delay, 0s);
+	}
+	.mc-card-hero.is-running .ds-hero-orbit { animation: ds-hero-spin 34s linear infinite; }
+	.mc-card-hero.is-running .ds-hero-sweep { animation: ds-hero-spin 18s linear infinite; }
+	.mc-card-hero.is-running .ds-hero-core-halo { animation: ds-hero-core 3.6s ease-in-out infinite; }
+	.mc-card-hero.is-running .ds-hero-halo {
+		transform-box: fill-box;
+		transform-origin: center;
+		animation: ds-hero-halo 3.6s ease-in-out infinite;
+		animation-delay: var(--ds-delay, 0s);
+	}
+	.mc-card-hero.is-running .ds-hero-tag {
+		animation: ds-hero-tag 5.8s ease-in-out infinite;
+		animation-delay: var(--ds-delay, 0s);
+	}
+	.mc-card-hero.is-running .ds-hero-sync-arcs { animation: ds-hero-sync 6.4s ease-in-out infinite; }
+}
+@keyframes ds-hero-grid { to { transform: translate(40px, 40px); } }
+@keyframes ds-hero-aurora-v4 {
+	0%, 100% { transform: translate(-12px, 4px) scale(1); }
+	50% { transform: translate(18px, -6px) scale(1.08); }
+}
+@keyframes ds-hero-aurora-v6 {
+	0%, 100% { transform: translate(8px, 0) scale(1.04); }
+	50% { transform: translate(-18px, 8px) scale(.95); }
+}
+@keyframes ds-hero-spin { to { transform: rotate(360deg); } }
+@keyframes ds-hero-flow { to { stroke-dashoffset: -20; } }
+@keyframes ds-hero-comet { from { stroke-dashoffset: 0; } to { stroke-dashoffset: -100; } }
+@keyframes ds-hero-core {
+	0%, 100% { opacity: .22; transform: scale(.85); }
+	50% { opacity: .55; transform: scale(1.45); }
+}
+@keyframes ds-hero-halo {
+	0%, 100% { opacity: .18; transform: scale(.72); }
+	50% { opacity: .64; transform: scale(1.28); }
+}
+@keyframes ds-hero-tag {
+	0%, 100% { opacity: .62; }
+	50% { opacity: 1; }
+}
+@keyframes ds-hero-sync {
+	0%, 100% { opacity: .65; }
+	50% { opacity: 1; }
+}
 
 .ds-summary {
 	display: grid;
@@ -1496,6 +1684,7 @@
 
 @media (prefers-reduced-motion: reduce) {
 	.ds-toast { animation: none; }
+	.ds-hero-motion * { animation: none !important; }
 }
 
 </style>
@@ -1550,6 +1739,111 @@
 											<div id="bootBanner" class="ds-banner is-error mc-hidden" role="alert"></div>
 
 											<div id="heroCard" class="mc-card mc-card-hero">
+												<div class="ds-hero-motion" aria-hidden="true">
+													<svg class="ds-hero-scene" viewBox="0 0 800 220" preserveAspectRatio="xMidYMid slice" focusable="false">
+														<defs>
+															<pattern id="dsHeroGrid" width="40" height="40" patternUnits="userSpaceOnUse">
+																<circle class="ds-hero-grid-dot" cx="9" cy="9" r="0.85" />
+															</pattern>
+															<radialGradient id="dsHeroGlowV4" cx="50%" cy="50%" r="50%">
+																<stop offset="0%" class="ds-hero-stop-v4" stop-opacity=".5" />
+																<stop offset="58%" class="ds-hero-stop-v4" stop-opacity=".14" />
+																<stop offset="100%" class="ds-hero-stop-v4" stop-opacity="0" />
+															</radialGradient>
+															<radialGradient id="dsHeroGlowV6" cx="50%" cy="50%" r="50%">
+																<stop offset="0%" class="ds-hero-stop-v6" stop-opacity=".46" />
+																<stop offset="58%" class="ds-hero-stop-v6" stop-opacity=".12" />
+																<stop offset="100%" class="ds-hero-stop-v6" stop-opacity="0" />
+															</radialGradient>
+															<radialGradient id="dsHeroGlobe" cx="38%" cy="30%" r="78%">
+																<stop offset="0%" class="ds-hero-stop-v6" stop-opacity=".22" />
+																<stop offset="70%" class="ds-hero-stop-v6" stop-opacity=".05" />
+																<stop offset="100%" class="ds-hero-stop-v6" stop-opacity="0" />
+															</radialGradient>
+															<linearGradient id="dsHeroSweep" x1="664" y1="78" x2="739" y2="78" gradientUnits="userSpaceOnUse">
+																<stop offset="0%" class="ds-hero-stop-v4" stop-opacity=".35" />
+																<stop offset="100%" class="ds-hero-stop-v4" stop-opacity="0" />
+															</linearGradient>
+															<marker id="dsHeroArrow" viewBox="0 0 8 8" refX="6.4" refY="4" markerWidth="7" markerHeight="7" markerUnits="userSpaceOnUse" orient="auto">
+																<path class="ds-hero-arrowhead" d="M1 1.2L6.6 4L1 6.8" />
+															</marker>
+														</defs>
+
+														<rect class="ds-hero-grid" x="-40" y="-40" width="880" height="300" fill="url(#dsHeroGrid)" />
+
+														<circle class="ds-hero-aurora ds-hero-aurora-v4" cx="656" cy="22" r="186" fill="url(#dsHeroGlowV4)" />
+														<circle class="ds-hero-aurora ds-hero-aurora-v6" cx="360" cy="224" r="176" fill="url(#dsHeroGlowV6)" style="--ds-delay:-6s" />
+
+														<g class="ds-hero-globe">
+															<circle class="ds-hero-globe-halo" cx="664" cy="78" r="106" fill="url(#dsHeroGlowV4)" />
+															<circle class="ds-hero-globe-fill" cx="664" cy="78" r="68" fill="url(#dsHeroGlobe)" />
+															<g class="ds-hero-globe-lines">
+																<circle cx="664" cy="78" r="68" />
+																<ellipse cx="664" cy="78" rx="26" ry="68" />
+																<ellipse cx="664" cy="78" rx="51" ry="68" />
+																<path d="M596 78h136" />
+																<path d="M606 48q58 18 116 0" />
+																<path d="M606 108q58-18 116 0" />
+															</g>
+															<g class="ds-hero-sync-arcs">
+																<path class="ds-hero-sync-arc" d="M592 58A76 76 0 0 1 736 46" marker-end="url(#dsHeroArrow)" />
+																<path class="ds-hero-sync-arc" d="M736 108A76 76 0 0 1 592 98" marker-end="url(#dsHeroArrow)" />
+															</g>
+															<g class="ds-hero-orbit">
+																<circle class="ds-hero-orbit-line" cx="664" cy="78" r="84" />
+																<circle class="ds-hero-orbit-dot is-v4" cx="752" cy="58" r="2.2" />
+																<circle class="ds-hero-orbit-dot is-v6" cx="582" cy="120" r="2" />
+															</g>
+															<g class="ds-hero-sweep">
+																<path d="M664 78L739 78A75 75 0 0 1 664 153Z" fill="url(#dsHeroSweep)" />
+															</g>
+															<g class="ds-hero-core">
+																<circle class="ds-hero-core-halo" cx="664" cy="78" r="18" />
+																<circle class="ds-hero-core-spark" cx="664" cy="78" r="3.2" />
+															</g>
+														</g>
+
+														<g class="ds-hero-net-top">
+															<path class="ds-hero-flow is-v4" pathLength="100" d="M278 38C332 12 388 8 442 19C486 28 522 26 560 20C598 14 622 27 642 42" />
+															<path class="ds-hero-flow is-v6" pathLength="100" d="M316 43C364 24 418 20 470 31C510 40 548 38 578 31C606 25 624 38 636 54" style="--ds-delay:-1.1s" />
+															<path class="ds-hero-comet is-v4" pathLength="100" d="M278 38C332 12 388 8 442 19C486 28 522 26 560 20C598 14 622 27 642 42" style="--ds-delay:-1.2s" />
+															<path class="ds-hero-comet is-v6" pathLength="100" d="M316 43C364 24 418 20 470 31C510 40 548 38 578 31C606 25 624 38 636 54" style="--ds-delay:-3.2s" />
+														</g>
+
+														<g class="ds-hero-net-bottom">
+															<path class="ds-hero-flow is-v4" pathLength="100" d="M48 194C176 214 306 212 438 198C554 186 646 188 752 206" />
+															<path class="ds-hero-flow is-v6" pathLength="100" d="M92 212C222 200 354 204 488 213C604 221 698 212 786 194" style="--ds-delay:-1.8s" />
+															<path class="ds-hero-comet is-v4" pathLength="100" d="M48 194C176 214 306 212 438 198C554 186 646 188 752 206" style="--ds-delay:-2.4s" />
+															<path class="ds-hero-comet is-v6" pathLength="100" d="M92 212C222 200 354 204 488 213C604 221 698 212 786 194" style="--ds-delay:-4.5s" />
+														</g>
+
+														<g class="ds-hero-node is-v4" transform="translate(442 19)">
+															<circle class="ds-hero-halo is-v4" r="11" />
+															<circle class="ds-hero-spark" r="1.9" />
+														</g>
+														<g class="ds-hero-node is-v6" transform="translate(578 31)">
+															<circle class="ds-hero-halo is-v6" r="11" />
+															<circle class="ds-hero-spark" r="1.9" />
+														</g>
+														<g class="ds-hero-node is-v4" transform="translate(438 198)">
+															<circle class="ds-hero-halo is-v4" r="9" />
+															<circle class="ds-hero-spark" r="1.6" />
+														</g>
+														<g class="ds-hero-node is-v6" transform="translate(604 190)">
+															<circle class="ds-hero-halo is-v6" r="9" />
+															<circle class="ds-hero-spark" r="1.6" />
+														</g>
+
+														<g class="ds-hero-tag is-v4" transform="translate(486 7)">
+															<rect width="28" height="15" rx="7.5" />
+															<text x="14" y="10.5">A</text>
+														</g>
+														<g class="ds-hero-tag is-v6" transform="translate(520 7)">
+															<rect width="38" height="15" rx="7.5" />
+															<text x="19" y="10.5">AAAA</text>
+														</g>
+													</svg>
+												</div>
 												<div class="mc-status-top">
 													<div class="mc-status-main">
 														<span id="statusPill" class="mc-status-pill is-pending"><span id="statusDot" class="mc-dot pending"></span><span id="statusText">状态读取中</span></span>
@@ -3171,6 +3465,7 @@
 		$("#statusDot").removeClass("running warn error pending").addClass(dotClass);
 		$("#statusText").text(text);
 		$("#statusMeta").text(meta);
+		$("#heroCard").toggleClass("is-running", !!(enabled && running && !statusError && !applyInFlight));
 
 		if (!applyInFlight) {
 			$("#masterEnable").prop("checked", enabled);
