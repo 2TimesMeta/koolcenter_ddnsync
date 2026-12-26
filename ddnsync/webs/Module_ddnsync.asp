@@ -1274,6 +1274,7 @@
 	border-radius: var(--mc-radius-sm);
 	background: var(--mc-surface-alt);
 }
+.ds-entry.is-paused { border-left: 3px solid var(--mc-warn); }
 .ds-entry:last-child { margin-bottom: 0; }
 .ds-entry-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
 .ds-entry-title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
@@ -1373,6 +1374,18 @@
 	font-size: 12px;
 	font-weight: 700;
 	line-height: 1.5;
+}
+.ds-basic-section-title { margin: 14px 0 2px; }
+.ds-check-row { display: flex; align-items: center; flex-wrap: wrap; gap: 7px 18px; padding: 2px 0; }
+.ds-entry-enabled-row {
+	display: flex;
+	align-items: center;
+	flex-wrap: wrap;
+	gap: 6px 12px;
+	padding: 8px 10px;
+	border: 1px solid var(--mc-border);
+	border-radius: var(--mc-radius-sm);
+	background: var(--mc-surface-alt);
 }
 .ds-family-card {
 	padding: 10px 12px 12px;
@@ -1526,11 +1539,11 @@
 												</div>
 
 												<div class="ds-summary">
-													<div class="ds-stat">
+													<div class="ds-stat" title="已启用的 DNS 条目数量">
 														<span class="ds-stat-label">DNS 条目</span>
 														<span class="ds-stat-value" id="statEntries">—</span>
 													</div>
-													<div class="ds-stat" title="已启用的 IPv4 / IPv6 域名解析项数量">
+													<div class="ds-stat" title="已启用条目中的 IPv4 / IPv6 域名解析项数量">
 														<span class="ds-stat-label">解析项</span>
 														<span class="ds-stat-value" id="statDomains">—</span>
 													</div>
@@ -1588,6 +1601,65 @@
 																</div>
 															</div>
 														</div>
+														<div class="ds-section-title ds-basic-section-title">HTTP 请求</div>
+														<div class="mc-setting-list">
+															<div class="mc-setting-row">
+																<div class="mc-setting-info">
+																	<div class="mc-setting-title">请求超时</div>
+																	<div class="mc-setting-desc">单次 HTTP 请求的最长等待时间，范围 1–120 秒；Webhook 测试也使用当前填写的值。</div>
+																</div>
+																<div class="mc-setting-ctrl">
+																	<input type="number" id="httpTimeoutSecs" class="mc-input mc-input-num" min="1" max="120" step="1" value="20" inputmode="numeric" aria-label="HTTP 请求超时（秒）" />
+																	<span class="mc-unit">秒</span>
+																</div>
+															</div>
+															<div class="mc-setting-row">
+																<div class="mc-setting-info">
+																	<div class="mc-setting-title">读取请求重试</div>
+																	<div class="mc-setting-desc">仅对幂等的 GET / HEAD 请求在超时、连接失败或 5xx 等临时错误后重试，范围 0–5 次，间隔 1 秒；POST 与 Callback 不自动重试。</div>
+																</div>
+																<div class="mc-setting-ctrl">
+																	<input type="number" id="httpRetries" class="mc-input mc-input-num" min="0" max="5" step="1" value="1" inputmode="numeric" aria-label="读取请求重试次数" />
+																	<span class="mc-unit">次</span>
+																</div>
+															</div>
+														</div>
+														<div class="ds-section-title ds-basic-section-title">日志</div>
+														<div class="mc-setting-list">
+															<div class="mc-setting-row">
+																<div class="mc-setting-info">
+																	<div class="mc-setting-title">内核日志级别</div>
+																	<div class="mc-setting-desc">低于所选级别的内核日志不会写入文件；插件脚本的操作记录不受影响。</div>
+																</div>
+																<div class="mc-setting-ctrl">
+																	<select id="logLevel" class="mc-select" aria-label="内核日志级别">
+																		<option value="info">信息（info）</option>
+																		<option value="warn">警告（warn）</option>
+																		<option value="error">仅错误（error）</option>
+																	</select>
+																</div>
+															</div>
+															<div class="mc-setting-row">
+																<div class="mc-setting-info">
+																	<div class="mc-setting-title">日志单文件上限</div>
+																	<div class="mc-setting-desc">日志文件超过该大小时按顺序轮转，范围 0–4096 KB；0 表示不自动轮转。</div>
+																</div>
+																<div class="mc-setting-ctrl">
+																	<input type="number" id="logMaxKb" class="mc-input mc-input-num" min="0" max="4096" step="1" value="512" inputmode="numeric" aria-label="日志单文件上限（KB）" />
+																	<span class="mc-unit">KB</span>
+																</div>
+															</div>
+															<div class="mc-setting-row">
+																<div class="mc-setting-info">
+																	<div class="mc-setting-title">旧日志保留份数</div>
+																	<div class="mc-setting-desc">轮转后保留的旧日志份数，范围 0–9；设为 0 时超过上限会直接重建当前日志。</div>
+																</div>
+																<div class="mc-setting-ctrl">
+																	<input type="number" id="logKeep" class="mc-input mc-input-num" min="0" max="9" step="1" value="2" inputmode="numeric" aria-label="旧日志保留份数" />
+																	<span class="mc-unit">份</span>
+																</div>
+															</div>
+														</div>
 														<div class="ds-card-note">配置保存后会通知正在运行的内核热重载，无需手动重启服务。</div>
 													</section>
 
@@ -1609,7 +1681,7 @@
 														<div class="ds-panel-toolbar">
 															<div class="ds-panel-intro">
 																<div class="ds-panel-title">通知内容</div>
-																<div class="ds-panel-desc">解析更新成功，或连续失败达到第 3 次时发送通知；URL 为空时不发送。</div>
+																<div class="ds-panel-desc">解析更新成功，或连续失败达到阈值时发送通知；URL 为空时不发送。</div>
 															</div>
 															<div class="ds-panel-actions">
 																<span class="mc-badge mc-badge-neutral">可选</span>
@@ -1622,10 +1694,42 @@
 																<input type="text" id="webhookUrl" class="mc-input" maxlength="2048" placeholder="https://example.com/hook" autocomplete="off" spellcheck="false" />
 																<span class="ds-hint">为空表示不发送通知；支持在 URL 中使用占位符。</span>
 															</div>
+															<div class="ds-field">
+																<label class="ds-field-label" for="webhookMethod">发送方式</label>
+																<select id="webhookMethod" class="mc-select">
+																	<option value="auto">自动（根据正文选择）</option>
+																	<option value="get">GET</option>
+																	<option value="post">POST</option>
+																</select>
+																<span class="ds-hint">自动：正文非空时使用 POST，否则使用 GET；显式选择 GET 时正文必须为空。</span>
+															</div>
+															<div class="ds-field">
+																<label class="ds-field-label" for="webhookFailureThreshold">失败通知阈值（次）</label>
+																<input type="number" id="webhookFailureThreshold" class="mc-input" min="1" max="100" step="1" value="3" inputmode="numeric" />
+																<span class="ds-hint">连续失败达到该次数时发送一次失败通知；成功更新会清零连续失败计数。</span>
+															</div>
+															<div class="ds-field ds-field-span2">
+																<div class="ds-field-label">通知事件</div>
+																<div class="ds-check-row">
+																	<label class="ds-family-enable" for="webhookNotifySuccess"><input type="checkbox" id="webhookNotifySuccess" />更新成功时发送</label>
+																	<label class="ds-family-enable" for="webhookNotifyFailure"><input type="checkbox" id="webhookNotifyFailure" />连续失败达到阈值时发送</label>
+																</div>
+																<span class="ds-hint">关闭对应开关后不发送该事件的通知；连续失败计数仍会更新，成功仍会将其清零。</span>
+															</div>
+															<div class="ds-field">
+																<label class="ds-field-label" for="webhookRetryCount">发送重试次数（次）</label>
+																<input type="number" id="webhookRetryCount" class="mc-input" min="0" max="5" step="1" value="0" inputmode="numeric" />
+																<span class="ds-hint">通知发送失败后额外尝试的次数；仅连接错误、超时或 408 / 425 / 429 / 5xx 会重试。</span>
+															</div>
+															<div class="ds-field">
+																<label class="ds-field-label" for="webhookRetryDelaySecs">重试间隔（秒）</label>
+																<input type="number" id="webhookRetryDelaySecs" class="mc-input" min="0" max="60" step="1" value="2" inputmode="numeric" />
+																<span class="ds-hint">每次重试前等待的时间；“测试 Webhook”只发送一次，不使用重试策略。</span>
+															</div>
 															<div class="ds-field ds-field-span2">
 																<label class="ds-field-label" for="webhookBody">请求正文</label>
 																<textarea id="webhookBody" class="mc-input ds-textarea ds-textarea-tall" rows="5" placeholder="例如：当前 IPv4 是 #{ipv4Addr}，结果 #{ipv4Result}" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
-																<span class="ds-hint">正文为空时发送 GET 请求，非空时发送 POST 请求；合法 JSON 会自动使用 application/json。</span>
+																<span class="ds-hint">“自动”方式下正文为空时发送 GET，非空时发送 POST；合法 JSON 会自动使用 application/json。</span>
 															</div>
 															<div class="ds-field ds-field-span2">
 																<label class="ds-field-label" for="webhookHeaders">请求头</label>
@@ -1636,7 +1740,7 @@
 														<div class="ds-help" style="margin-top:10px;">
 															可用占位符：<code>#{ipv4Addr}</code>、<code>#{ipv4Result}</code>、<code>#{ipv4Domains}</code>、<code>#{ipv6Addr}</code>、<code>#{ipv6Result}</code>、<code>#{ipv6Domains}</code>、<code>#{timestamp}</code>；结果取值为“成功 / 失败 / 未改变”，多个域名以英文逗号分隔。
 														</div>
-														<div id="webhookTestNote" class="ds-card-note">“测试 Webhook”会使用当前未保存的表单内容发送一条示例通知，不会保存配置，也不会影响运行中的内核；示例使用文档保留 IP 与域名。</div>
+														<div id="webhookTestNote" class="ds-card-note">“测试 Webhook”会使用当前未保存的 URL、发送方式、正文、请求头和 HTTP 超时发送一条示例通知，只尝试一次，不会保存配置，也不会影响运行中的内核；示例使用文档保留 IP 与域名。</div>
 													</section>
 												</div>
 											</div>
@@ -1666,6 +1770,10 @@
 				<button type="button" id="entryCloseTop" class="mc-modal-close" title="关闭" aria-label="关闭">&times;</button>
 			</div>
 			<div class="mc-modal-body ds-modal-scroll">
+				<div class="ds-entry-enabled-row">
+					<label class="ds-family-enable" for="editEntryEnabled"><input type="checkbox" id="editEntryEnabled" />启用该条目</label>
+					<span class="ds-hint">关闭后会跳过该条目的检测与同步，配置和凭据仍会保留。</span>
+				</div>
 				<div class="ds-form-grid">
 					<div class="ds-field">
 						<label class="ds-field-label" for="editName">条目名称</label>
@@ -2521,6 +2629,24 @@
 		if (typeof cfg.cache_times !== "number") {
 			cfg.cache_times = 5;
 		}
+		if (typeof cfg.http_timeout_secs !== "number" || isNaN(cfg.http_timeout_secs)) {
+			cfg.http_timeout_secs = 20;
+		}
+		if (typeof cfg.http_retries !== "number" || isNaN(cfg.http_retries)) {
+			cfg.http_retries = 1;
+		}
+		if (typeof cfg.log_level === "string") {
+			cfg.log_level = cfg.log_level.toLowerCase();
+		}
+		if (cfg.log_level !== "info" && cfg.log_level !== "warn" && cfg.log_level !== "error") {
+			cfg.log_level = "info";
+		}
+		if (typeof cfg.log_max_kb !== "number" || isNaN(cfg.log_max_kb)) {
+			cfg.log_max_kb = 512;
+		}
+		if (typeof cfg.log_keep !== "number" || isNaN(cfg.log_keep)) {
+			cfg.log_keep = 2;
+		}
 		if (!(cfg.dns instanceof Array)) {
 			cfg.dns = [];
 		}
@@ -2539,6 +2665,27 @@
 		if (!isObject(cfg.webhook.headers)) {
 			cfg.webhook.headers = {};
 		}
+		if (typeof cfg.webhook.method === "string") {
+			cfg.webhook.method = cfg.webhook.method.toLowerCase();
+		}
+		if (cfg.webhook.method !== "auto" && cfg.webhook.method !== "get" && cfg.webhook.method !== "post") {
+			cfg.webhook.method = "auto";
+		}
+		if (typeof cfg.webhook.failure_threshold !== "number" || isNaN(cfg.webhook.failure_threshold)) {
+			cfg.webhook.failure_threshold = 3;
+		}
+		if (typeof cfg.webhook.retry_count !== "number" || isNaN(cfg.webhook.retry_count)) {
+			cfg.webhook.retry_count = 0;
+		}
+		if (typeof cfg.webhook.retry_delay_secs !== "number" || isNaN(cfg.webhook.retry_delay_secs)) {
+			cfg.webhook.retry_delay_secs = 2;
+		}
+		if (typeof cfg.webhook.notify_on_success !== "boolean") {
+			cfg.webhook.notify_on_success = true;
+		}
+		if (typeof cfg.webhook.notify_on_failure !== "boolean") {
+			cfg.webhook.notify_on_failure = true;
+		}
 		return cfg;
 	}
 
@@ -2549,6 +2696,7 @@
 		if (typeof entry.id !== "string") {
 			entry.id = entry.id === null || typeof entry.id === "undefined" ? "" : String(entry.id);
 		}
+		entry.enabled = entry.enabled !== false;
 		if (typeof entry.name !== "string") {
 			entry.name = entry.name === null || typeof entry.name === "undefined" ? "" : String(entry.name);
 		}
@@ -2617,6 +2765,7 @@
 	function createDefaultEntry() {
 		var providerName = providerList.length ? String(providerList[0].name) : "";
 		return {
+			enabled: true,
 			name: "",
 			provider: providerName,
 			credentials: createDefaultCredentials(providerName),
@@ -2653,9 +2802,19 @@
 		if (configLoaded && config) {
 			$("#intervalSecs").val(String(config.interval_secs));
 			$("#cacheTimes").val(String(config.cache_times));
+			$("#httpTimeoutSecs").val(String(config.http_timeout_secs));
+			$("#httpRetries").val(String(config.http_retries));
+			$("#logLevel").val(config.log_level);
+			$("#logMaxKb").val(String(config.log_max_kb));
+			$("#logKeep").val(String(config.log_keep));
 		} else {
 			$("#intervalSecs").val("");
 			$("#cacheTimes").val("");
+			$("#httpTimeoutSecs").val("");
+			$("#httpRetries").val("");
+			$("#logLevel").val("");
+			$("#logMaxKb").val("");
+			$("#logKeep").val("");
 		}
 	}
 
@@ -2682,17 +2841,29 @@
 			$("#webhookUrl").val(config.webhook.url || "");
 			$("#webhookBody").val(config.webhook.body || "");
 			$("#webhookHeaders").val(headersToLines(config.webhook.headers));
+			$("#webhookMethod").val(config.webhook.method);
+			$("#webhookFailureThreshold").val(String(config.webhook.failure_threshold));
+			$("#webhookRetryCount").val(String(config.webhook.retry_count));
+			$("#webhookRetryDelaySecs").val(String(config.webhook.retry_delay_secs));
+			$("#webhookNotifySuccess").prop("checked", config.webhook.notify_on_success === true);
+			$("#webhookNotifyFailure").prop("checked", config.webhook.notify_on_failure === true);
 		} else {
 			$("#webhookUrl").val("");
 			$("#webhookBody").val("");
 			$("#webhookHeaders").val("");
+			$("#webhookMethod").val("auto");
+			$("#webhookFailureThreshold").val("");
+			$("#webhookRetryCount").val("");
+			$("#webhookRetryDelaySecs").val("");
+			$("#webhookNotifySuccess").prop("checked", false);
+			$("#webhookNotifyFailure").prop("checked", false);
 		}
 	}
 
 	function updateDirtyUI() {
 		$("#dirtyBadge").toggleClass("mc-hidden", !dirty);
 		var locked = !configLoaded || saveInFlight || applyInFlight;
-		$("#intervalSecs, #cacheTimes, #webhookUrl, #webhookBody, #webhookHeaders").prop("disabled", locked);
+		$("#intervalSecs, #cacheTimes, #httpTimeoutSecs, #httpRetries, #logLevel, #logMaxKb, #logKeep, #webhookUrl, #webhookMethod, #webhookFailureThreshold, #webhookRetryCount, #webhookRetryDelaySecs, #webhookNotifySuccess, #webhookNotifyFailure, #webhookBody, #webhookHeaders").prop("disabled", locked);
 		$(".js-save").prop("disabled", locked);
 		$("#btnWebhookTest")
 			.prop("disabled", locked || updateInFlight || webhookTestInFlight)
@@ -2757,6 +2928,7 @@
 	function renderFamilyStatusHtml(entry, familyKey, label, entryState) {
 		var family = entry[familyKey] || {};
 		var enabled = family.enable === true;
+		var paused = entry.enabled === false;
 		var html = '<div class="ds-family-status' + (enabled ? "" : " is-off") + '">';
 		if (!enabled) {
 			html += '<div class="ds-family-head"><span class="ds-family-label">' + esc(label) + '</span><span class="ds-pill is-muted">未启用</span></div>';
@@ -2779,9 +2951,13 @@
 			resultLabel = "失败";
 			resultClass = "is-error";
 		}
+		if (paused) {
+			resultLabel = "已暂停";
+			resultClass = "is-warn";
+		}
 		html += '<div class="ds-family-head"><span class="ds-family-label">' + esc(label) + '</span>' +
 			'<span class="ds-pill ' + resultClass + '">' + esc(resultLabel) + '</span></div>';
-		var ip = state && state.ip ? String(state.ip) : "—";
+		var ip = paused ? "—" : (state && state.ip ? String(state.ip) : "—");
 		html += '<div class="ds-ip-line"><span class="ds-ip-label">当前 IP</span><span class="ds-ip">' + esc(ip) + '</span></div>';
 		html += '<div class="ds-family-meta">' + esc(familyMethodText(family)) + '</div>';
 
@@ -2796,13 +2972,17 @@
 			html += '<div class="ds-status-message">尚未配置域名。</div>';
 		}
 
-		if (state && state.message) {
+		if (!paused && state && state.message) {
 			var failureClass = result === "failed" ? " is-error" : "";
 			html += '<div class="ds-status-message' + failureClass + '">' +
 				(result === "failed" ? "错误：" : "") + esc(state.message) + '</div>';
 		}
 		var checkedAt = state ? (state.checked_at || state.updated_at || 0) : 0;
-		html += '<div class="ds-status-time">' + (checkedAt ? "最近检查：" + esc(fmtDateTime(checkedAt)) : "尚未检测") + '</div>';
+		if (paused) {
+			html += '<div class="ds-status-time">条目已暂停，未参与检测</div>';
+		} else {
+			html += '<div class="ds-status-time">' + (checkedAt ? "最近检查：" + esc(fmtDateTime(checkedAt)) : "尚未检测") + '</div>';
+		}
 		html += '</div>';
 		return html;
 	}
@@ -2827,10 +3007,14 @@
 			var entry = entries[i];
 			var entryState = entry.id ? stateMap[entry.id] : null;
 			var name = entry.name ? String(entry.name) : "未命名条目";
-			html += '<div class="ds-entry">';
+			html += '<div class="ds-entry' + (entry.enabled === false ? ' is-paused' : '') + '">';
 			html += '<div class="ds-entry-head">';
 			html += '<div class="ds-entry-title"><span class="ds-entry-name">' + esc(name) + '</span>' +
-				'<span class="mc-badge mc-badge-neutral">' + esc(providerDisplayName(entry.provider)) + '</span></div>';
+				'<span class="mc-badge mc-badge-neutral">' + esc(providerDisplayName(entry.provider)) + '</span>';
+			if (entry.enabled === false) {
+				html += '<span class="mc-badge ds-badge-warn">已暂停</span>';
+			}
+			html += '</div>';
 			html += '<div class="ds-entry-actions">' +
 				'<button type="button" class="mc-btn mc-btn-sm" data-entry-edit="' + i + '">编辑</button>' +
 				'<button type="button" class="mc-btn mc-btn-sm mc-btn-quiet ds-danger" data-entry-delete="' + i + '">删除</button>' +
@@ -2853,10 +3037,14 @@
 		var interval = "—";
 		if (configLoaded && config) {
 			var entries = config.dns instanceof Array ? config.dns : [];
-			entryCount = String(entries.length);
+			var enabledEntries = 0;
 			var pairs = 0;
 			for (var i = 0; i < entries.length; i++) {
 				var entry = entries[i];
+				if (entry.enabled === false) {
+					continue;
+				}
+				enabledEntries += 1;
 				var families = ["ipv4", "ipv6"];
 				for (var j = 0; j < families.length; j++) {
 					var family = entry[families[j]];
@@ -2865,6 +3053,7 @@
 					}
 				}
 			}
+			entryCount = String(enabledEntries);
 			pairCount = String(pairs);
 			interval = String(config.interval_secs);
 		}
@@ -2877,7 +3066,7 @@
 			var stateEntries = appState.state.entries instanceof Array ? appState.state.entries : [];
 			for (var k = 0; k < stateEntries.length; k++) {
 				var se = stateEntries[k];
-				if (!isObject(se)) {
+				if (!isObject(se) || se.enabled === false) {
 					continue;
 				}
 				var stateFamilies = ["ipv4", "ipv6"];
@@ -3284,14 +3473,40 @@
 		} else if (!isHttpUrl(url)) {
 			throw "Webhook URL 必须是以 http:// 或 https:// 开头的完整地址，且不能包含空白字符。";
 		}
+		var method = String($("#webhookMethod").val() || "auto").toLowerCase();
+		if (method !== "auto" && method !== "get" && method !== "post") {
+			throw "Webhook 发送方式无效。";
+		}
 		var body = $("#webhookBody").val();
 		if (body === null || typeof body === "undefined") {
 			body = "";
 		}
+		body = String(body);
+		if (method === "get" && body.length > 0) {
+			throw "Webhook 发送方式为 GET 时请求正文必须为空。";
+		}
+		var threshold = parseBoundedInt($("#webhookFailureThreshold").val(), 1, 100);
+		if (threshold === null) {
+			throw "Webhook 失败通知阈值需为 1–100 之间的整数。";
+		}
+		var retryCount = parseBoundedInt($("#webhookRetryCount").val(), 0, 5);
+		if (retryCount === null) {
+			throw "Webhook 发送重试次数需为 0–5 之间的整数。";
+		}
+		var retryDelay = parseBoundedInt($("#webhookRetryDelaySecs").val(), 0, 60);
+		if (retryDelay === null) {
+			throw "Webhook 重试间隔需为 0–60 之间的整数。";
+		}
 		return {
 			url: url,
-			body: String(body),
-			headers: parseHeadersText($("#webhookHeaders").val())
+			body: body,
+			headers: parseHeadersText($("#webhookHeaders").val()),
+			method: method,
+			failure_threshold: threshold,
+			retry_count: retryCount,
+			retry_delay_secs: retryDelay,
+			notify_on_success: $("#webhookNotifySuccess").prop("checked") === true,
+			notify_on_failure: $("#webhookNotifyFailure").prop("checked") === true
 		};
 	}
 
@@ -3339,7 +3554,7 @@
 		}
 		var v4Enabled = isObject(entry.ipv4) && entry.ipv4.enable === true;
 		var v6Enabled = isObject(entry.ipv6) && entry.ipv6.enable === true;
-		if (!v4Enabled && !v6Enabled) {
+		if (entry.enabled !== false && !v4Enabled && !v6Enabled) {
 			return label + " 至少需要启用 IPv4 或 IPv6 之一。";
 		}
 		if (v6Enabled && !providerSupportsIpv6(entry.provider)) {
@@ -3374,11 +3589,36 @@
 		if (cache === null) {
 			throw "服务商核对间隔需为 1–10000 之间的整数。";
 		}
+		var httpTimeout = parseBoundedInt($("#httpTimeoutSecs").val(), 1, 120);
+		if (httpTimeout === null) {
+			throw "HTTP 超时需为 1–120 之间的整数。";
+		}
+		var httpRetries = parseBoundedInt($("#httpRetries").val(), 0, 5);
+		if (httpRetries === null) {
+			throw "HTTP 重试次数需为 0–5 之间的整数。";
+		}
+		var logLevel = String($("#logLevel").val() || "");
+		if (logLevel !== "info" && logLevel !== "warn" && logLevel !== "error") {
+			throw "日志级别只能是 info、warn 或 error。";
+		}
+		var logMaxKb = parseBoundedInt($("#logMaxKb").val(), 0, 4096);
+		if (logMaxKb === null) {
+			throw "日志单文件上限需为 0–4096 之间的整数（KB）。";
+		}
+		var logKeep = parseBoundedInt($("#logKeep").val(), 0, 9);
+		if (logKeep === null) {
+			throw "旧日志保留份数需为 0–9 之间的整数。";
+		}
 		var webhookForm = readWebhookForm(false);
 		var payload = cloneValue(config);
 		payload.version = 1;
 		payload.interval_secs = interval;
 		payload.cache_times = cache;
+		payload.http_timeout_secs = httpTimeout;
+		payload.http_retries = httpRetries;
+		payload.log_level = logLevel;
+		payload.log_max_kb = logMaxKb;
+		payload.log_keep = logKeep;
 		if (!(payload.dns instanceof Array)) {
 			payload.dns = [];
 		}
@@ -3397,6 +3637,12 @@
 		payload.webhook.url = webhookForm.url;
 		payload.webhook.body = webhookForm.body;
 		payload.webhook.headers = webhookForm.headers;
+		payload.webhook.method = webhookForm.method;
+		payload.webhook.failure_threshold = webhookForm.failure_threshold;
+		payload.webhook.retry_count = webhookForm.retry_count;
+		payload.webhook.retry_delay_secs = webhookForm.retry_delay_secs;
+		payload.webhook.notify_on_success = webhookForm.notify_on_success;
+		payload.webhook.notify_on_failure = webhookForm.notify_on_failure;
 		return payload;
 	}
 
@@ -3477,8 +3723,13 @@
 			return;
 		}
 		var webhook;
+		var timeoutSecs;
 		try {
 			webhook = readWebhookForm(true);
+			timeoutSecs = parseBoundedInt($("#httpTimeoutSecs").val(), 1, 120);
+			if (timeoutSecs === null) {
+				throw "HTTP 超时需为 1–120 之间的整数。";
+			}
 		} catch (err) {
 			var message = String(err);
 			showToast(message, "error");
@@ -3486,9 +3737,23 @@
 				$("#webhookUrl").trigger("focus");
 			} else if (message.indexOf("请求头") === 0) {
 				$("#webhookHeaders").trigger("focus");
+			} else if (message.indexOf("请求正文") >= 0) {
+				$("#webhookBody").trigger("focus");
+			} else if (message.indexOf("发送方式") >= 0) {
+				$("#webhookMethod").trigger("focus");
+			} else if (message.indexOf("失败通知阈值") >= 0) {
+				$("#webhookFailureThreshold").trigger("focus");
+			} else if (message.indexOf("发送重试次数") >= 0) {
+				$("#webhookRetryCount").trigger("focus");
+			} else if (message.indexOf("重试间隔") >= 0) {
+				$("#webhookRetryDelaySecs").trigger("focus");
+			} else if (message.indexOf("HTTP 超时") === 0) {
+				activateSettingsTab("basic", false);
+				$("#httpTimeoutSecs").trigger("focus");
 			}
 			return;
 		}
+		webhook.timeout_secs = timeoutSecs;
 		var encoded;
 		try {
 			encoded = encodeBase64Url(JSON.stringify(webhook));
@@ -3560,6 +3825,7 @@
 		};
 		editState.drafts[entry.provider] = cloneValue(entry.credentials);
 		$("#entryTitle").text(isEdit ? "编辑 DNS 条目" : "添加 DNS 条目");
+		$("#editEntryEnabled").prop("checked", entry.enabled !== false);
 		$("#editName").val(entry.name || "");
 		renderProviderOptions(entry.provider);
 		$("#editProvider").val(entry.provider);
@@ -3900,6 +4166,7 @@
 			credentials.push(String($(this).attr("data-cred-key")) + "=" + String($(this).val()));
 		});
 		return JSON.stringify({
+			enabled: $("#editEntryEnabled").prop("checked") ? "1" : "0",
 			name: String($("#editName").val() || ""),
 			provider: String($("#editProvider").val() || ""),
 			credentials: credentials,
@@ -3973,6 +4240,7 @@
 			return;
 		}
 		var entry = editState.entry;
+		entry.enabled = $("#editEntryEnabled").prop("checked") === true;
 		entry.name = trimStr($("#editName").val());
 		entry.provider = providerName;
 		entry.credentials = isObject(entry.credentials) ? entry.credentials : {};
@@ -4239,7 +4507,7 @@
 		$("#btnLogTop").on("click", function () {
 			startLog(false, null);
 		});
-		$("#intervalSecs, #cacheTimes, #webhookUrl, #webhookBody, #webhookHeaders").on("input change", markDirty);
+		$("#intervalSecs, #cacheTimes, #httpTimeoutSecs, #httpRetries, #logLevel, #logMaxKb, #logKeep, #webhookUrl, #webhookMethod, #webhookFailureThreshold, #webhookRetryCount, #webhookRetryDelaySecs, #webhookNotifySuccess, #webhookNotifyFailure, #webhookBody, #webhookHeaders").on("input change", markDirty);
 		$("#entryCloseTop, #entryCancel").on("click", requestCloseEntryModal);
 		$("#entryConfirm").on("click", confirmEntry);
 		$("#entryMask").on("click", function (e) {
