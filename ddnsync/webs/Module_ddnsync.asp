@@ -1719,6 +1719,7 @@
 	var requestSeq = Math.floor(Math.random() * 1000000);
 	var credentialFieldSeq = 0;
 	var LOG_END_MARKER = "DD01N05S";
+	var API_B64_PREFIX = "B64JSON:";
 
 	function trimStr(value) {
 		if (value === null || typeof value === "undefined") {
@@ -1914,6 +1915,33 @@
 		return fallback || "操作失败";
 	}
 
+	function decodeBase64Text(encoded) {
+		var text = String(encoded || "").replace(/-/g, "+").replace(/_/g, "/");
+		while (text.length % 4) {
+			text += "=";
+		}
+		var binary = window.atob(text);
+		if (typeof TextDecoder !== "undefined") {
+			var bytes = new Uint8Array(binary.length);
+			for (var i = 0; i < binary.length; i++) {
+				bytes[i] = binary.charCodeAt(i);
+			}
+			return new TextDecoder("utf-8").decode(bytes);
+		}
+		return decodeURIComponent(escape(binary));
+	}
+
+	function decodeBridgeResult(raw) {
+		if (typeof raw !== "string" || raw.indexOf(API_B64_PREFIX) !== 0) {
+			return raw;
+		}
+		try {
+			return decodeBase64Text(raw.substring(API_B64_PREFIX.length));
+		} catch (e) {
+			return raw;
+		}
+	}
+
 	function parseApiResult(raw) {
 		if (typeof raw === "string") {
 			var text = trimStr(raw);
@@ -1965,7 +1993,7 @@
 			cache: false,
 			timeout: 45000,
 			success: function (response) {
-				var raw = response ? response.result : null;
+				var raw = response ? decodeBridgeResult(response.result) : null;
 				if (raw === -403 || raw === "-403") {
 					if (!authWarned) {
 						authWarned = true;

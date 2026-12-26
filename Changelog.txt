@@ -4,6 +4,7 @@ KoolCenter DDNSync Changelog
     - 新增 deSEC、Porkbun、NameSilo、GoDaddy、NS1、Dynadot、雨云、Eranet、Namecheap、DNSLA、Gcore、EdgeOne、时代互联、阿里云 ESA、Tnet.hk 与自定义 Callback，共支持 22 家服务商
     - 页面按服务商能力提示并限制 TTL 与 IPv6；Namecheap 等仅支持 IPv4 的服务商会禁用 IPv6 选项
     - 更新 aarch64 与 armv7 静态内核、离线包、文档与模拟 API 验证记录
+    - 修复真实 KoolCenter _api 不转义脚本返回值中的双引号，导致服务商、网卡、配置和状态读取失败的问题
 0.2.0
     - 新增阿里云 DNS、腾讯云 DNSPod、DNSPod Token、华为云 DNS 与百度智能云 BCD 服务商
     - 页面按服务商元数据动态显示凭据字段与 TTL 范围提示，并按服务商范围校验 TTL

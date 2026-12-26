@@ -186,6 +186,8 @@ GET  /_temp/ddnsync_log.txt                读取 /tmp/upload/ddnsync_log.txt
 
 `web_submit` 会使用 `fields` 写入 `ddnsync_enable` 与 `ddnsync_watchdog`；配置本身通过 `config_set_b64` 以 base64url 形式的 JSON 传递。
 
+真实 KoolCenter 的 `_api` 会把脚本返回值直接拼进 `{"result":"..."}`，但不会转义其中的双引号。因此 `ddnsync_config.sh` 对 `providers`、`interfaces`、`config_get`、`core_status`、`config_set*`、`update_now`、`reload` 和 `clear_log` 的 JSON 响应使用 `B64JSON:` 前缀的 Base64 文本返回，页面解码后再解析；`version`、`status` 和 `web_submit` 仍返回纯文本或请求 ID。
+
 ## 安全说明
 
 - 配置文件和控制 socket 仅 root 可读写。

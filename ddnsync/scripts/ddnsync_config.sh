@@ -169,6 +169,14 @@ json_from(){
 	fi
 }
 
+http_response_json(){
+	# KoolCenter 的 /_api 会把脚本输出直接拼进 {"result":"..."}，但不会转义双引号。
+	# 先做 Base64 编码成纯文本，页面解码后再按 JSON 解析，避免生成非法响应。
+	local encoded
+	encoded=$(printf '%s' "$1" | base64 | tr -d '\n')
+	printf 'B64JSON:%s' "${encoded}" | curl -s -X POST --data-binary @- "http://${LANIP}:3030/_resp/${ID}" >/dev/null 2>&1
+}
+
 save_config_tmp(){
 	# $1: 临时文件路径
 	local tmp="$1"
@@ -183,7 +191,7 @@ save_config_tmp(){
 			out='{"ok":true}'
 		fi
 	fi
-	http_response "${out}"
+	http_response_json "${out}"
 }
 
 web_main(){
@@ -222,19 +230,19 @@ web_main(){
 			fi
 			;;
 		core_status)
-			http_response "$(ctl_json status '内核状态获取失败')"
+			http_response_json "$(ctl_json status '内核状态获取失败')"
 			;;
 		providers)
 			local out=$("${BIN}" providers 2>/dev/null)
-			http_response "$(json_from "${out}" '服务商列表获取失败')"
+			http_response_json "$(json_from "${out}" '服务商列表获取失败')"
 			;;
 		interfaces)
 			local out=$("${BIN}" interfaces 2>/dev/null)
-			http_response "$(json_from "${out}" '网卡列表获取失败')"
+			http_response_json "$(json_from "${out}" '网卡列表获取失败')"
 			;;
 		config_get)
 			local out=$("${BIN}" config get --config "${CONF_FILE}" 2>/dev/null)
-			http_response "$(json_from "${out}" '配置读取失败')"
+			http_response_json "$(json_from "${out}" '配置读取失败')"
 			;;
 			config_set)
 				umask 077
@@ -259,14 +267,14 @@ web_main(){
 				save_config_tmp "${tmp}"
 				;;
 		update_now)
-			http_response "$(ctl_json update '立即更新请求失败')"
+			http_response_json "$(ctl_json update '立即更新请求失败')"
 			;;
 		reload)
-			http_response "$(ctl_json reload '重载请求失败')"
+			http_response_json "$(ctl_json reload '重载请求失败')"
 			;;
 		clear_log)
 			: > "${LOG_FILE}"
-			http_response '{"ok":true}'
+			http_response_json '{"ok":true}'
 			;;
 	esac
 }
