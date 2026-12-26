@@ -5,8 +5,8 @@
 <meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
 <meta http-equiv="Pragma" content="no-cache" />
 <meta http-equiv="Expires" content="-1" />
-<link rel="shortcut icon" href="/res/icon-ddnsync.png" />
-<link rel="icon" href="/res/icon-ddnsync.png" />
+<link rel="shortcut icon" href="images/favicon.png" />
+<link rel="icon" href="images/favicon.png" />
 <title>软件中心 - DDNSync</title>
 <link rel="stylesheet" type="text/css" href="index_style.css" />
 <link rel="stylesheet" type="text/css" href="form_style.css" />
@@ -1063,11 +1063,35 @@
 /* 弹窗、遮罩与通知统一使用当前 KoolCenter 皮肤主题；同时让原生控件跟随深浅色。 */
 #app { color-scheme: dark; }
 #app.mc-ui-light { color-scheme: light; }
+
+/* 状态语义色：绿色正常/运行，黄色警告/暂停，红色错误/未运行。 */
+#app {
+	--mc-ok: #22c55e;
+	--mc-ok-soft: rgba(34, 197, 94, 0.15);
+	--mc-warn: #facc15;
+	--mc-warn-soft: rgba(250, 204, 21, 0.16);
+	--mc-err: #ef4444;
+	--mc-err-soft: rgba(239, 68, 68, 0.16);
+}
 #app.mc-ui-light {
-	--mc-warn: #b45309;
-	--mc-warn-soft: rgba(180, 83, 9, 0.10);
+	--mc-ok: #15803d;
+	--mc-ok-soft: rgba(21, 128, 61, 0.10);
+	--mc-warn: #a16207;
+	--mc-warn-soft: rgba(161, 98, 7, 0.10);
 	--mc-err: #dc2626;
 	--mc-err-soft: rgba(220, 38, 38, 0.10);
+}
+#app .mc-status-pill.is-running {
+	border-color: rgba(34, 197, 94, 0.45);
+	border-color: color-mix(in srgb, var(--mc-ok) 45%, transparent);
+}
+#app .mc-status-pill.is-warn {
+	border-color: rgba(250, 204, 21, 0.45);
+	border-color: color-mix(in srgb, var(--mc-warn) 45%, transparent);
+}
+#app .mc-status-pill.is-error {
+	border-color: rgba(239, 68, 68, 0.45);
+	border-color: color-mix(in srgb, var(--mc-err) 45%, transparent);
 }
 #app.mc-ui-light .mc-modal-mask { background: rgba(15, 23, 42, 0.42); }
 #app.mc-ui-light .mc-modal {
@@ -1079,16 +1103,6 @@
 .ds-modal-scroll, .mc-code-area, .ds-textarea { scrollbar-color: var(--mc-accent-border) transparent; }
 
 .ds-brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
-.ds-brand-icon {
-	width: 42px;
-	height: 42px;
-	flex: none;
-	border-radius: 10px;
-	border: 1px solid var(--mc-border);
-	background: var(--mc-surface-alt);
-	box-shadow: var(--mc-shadow);
-	object-fit: cover;
-}
 .ds-head-actions { justify-content: flex-end; }
 .ds-hero-meta { color: var(--mc-subtext); font-size: 12px; line-height: 1.5; }
 .ds-hero-toggles { display: flex; align-items: center; flex-wrap: wrap; gap: 12px 18px; }
@@ -1280,6 +1294,18 @@
 .ds-entry-title { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; min-width: 0; }
 .ds-entry-name { color: var(--mc-text); font-size: 14px; font-weight: 700; line-height: 1.5; word-break: break-word; }
 .ds-entry-actions { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.ds-entry-enable {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	color: var(--mc-subtext);
+	font-size: 12px;
+	line-height: 1.4;
+	white-space: nowrap;
+	cursor: pointer;
+	user-select: none;
+}
+.ds-entry-enable .mc-switch { flex: none; }
 #app .mc-wrap .mc-btn.ds-danger { color: var(--mc-err) !important; }
 #app .mc-wrap .mc-btn.ds-danger:enabled:hover { border-color: var(--mc-err); background: var(--mc-err-soft); color: var(--mc-err) !important; }
 
@@ -1490,10 +1516,9 @@
 								<tr>
 									<td bgcolor="#4D595D" colspan="3" valign="top">
 										<div class="mc-wrap">
-											<div class="mc-header">
-												<div class="ds-brand">
-													<img class="ds-brand-icon" src="/res/icon-ddnsync.png" alt="DDNSync" />
-													<div class="mc-title-group">
+												<div class="mc-header">
+													<div class="ds-brand">
+														<div class="mc-title-group">
 														<div class="mc-title">DDNSync</div>
 														<div class="mc-meta-row">
 															<span class="mc-badge" id="versionBadge">版本 <span id="versionText">—</span></span>
@@ -1692,7 +1717,7 @@
 															<div class="ds-field ds-field-span2">
 																<label class="ds-field-label" for="webhookUrl">Webhook URL</label>
 																<input type="text" id="webhookUrl" class="mc-input" maxlength="2048" placeholder="https://example.com/hook" autocomplete="off" spellcheck="false" />
-																<span class="ds-hint">为空表示不发送通知；支持在 URL 中使用占位符。</span>
+																<span class="ds-hint">为空表示不发送通知；支持在 URL 中使用占位符，值会自动进行 URL 编码。</span>
 															</div>
 															<div class="ds-field">
 																<label class="ds-field-label" for="webhookMethod">发送方式</label>
@@ -1748,7 +1773,6 @@
 											<div class="ds-footer-actions">
 												<span class="ds-footer-note">页面中的配置修改需要保存后才会写入内核；启用服务会使用已保存的配置。</span>
 												<button type="button" id="btnSaveBottom" class="mc-btn mc-btn-primary js-save">保存配置</button>
-												<button type="button" id="btnUpdateBottom" class="mc-btn js-update">立即更新</button>
 											</div>
 											<div class="ds-page-footnote">DDNSync 在路由器本地运行，配置保存在 <code>/koolshare/configs/ddnsync/config.json</code>，不会主动开放管理端口。</div>
 										</div>
@@ -2873,6 +2897,7 @@
 		$("#masterEnable, #watchdogEnable").prop("disabled", applyInFlight || saveInFlight);
 		$("[data-entry-edit]").prop("disabled", locked || !providersLoaded);
 		$("[data-entry-delete]").prop("disabled", locked);
+		$("[data-entry-toggle]").prop("disabled", locked);
 	}
 
 	function markDirty() {
@@ -3007,6 +3032,7 @@
 			var entry = entries[i];
 			var entryState = entry.id ? stateMap[entry.id] : null;
 			var name = entry.name ? String(entry.name) : "未命名条目";
+			var entryEnabled = entry.enabled !== false;
 			html += '<div class="ds-entry' + (entry.enabled === false ? ' is-paused' : '') + '">';
 			html += '<div class="ds-entry-head">';
 			html += '<div class="ds-entry-title"><span class="ds-entry-name">' + esc(name) + '</span>' +
@@ -3016,6 +3042,10 @@
 			}
 			html += '</div>';
 			html += '<div class="ds-entry-actions">' +
+				'<label class="ds-entry-enable" title="启用或暂停该条目" data-entry-toggle-label="' + i + '">' +
+				'<span class="ds-entry-enable-text">启用</span>' +
+				'<span class="mc-switch mc-switch-sm"><input type="checkbox" data-entry-toggle="' + i + '" aria-label="启用条目 ' + esc(name) + '"' + (entryEnabled ? ' checked="checked"' : '') + ' /><span class="mc-slider"></span></span>' +
+				'</label>' +
 				'<button type="button" class="mc-btn mc-btn-sm" data-entry-edit="' + i + '">编辑</button>' +
 				'<button type="button" class="mc-btn mc-btn-sm mc-btn-quiet ds-danger" data-entry-delete="' + i + '">删除</button>' +
 				'</div>';
@@ -4501,6 +4531,25 @@
 			if (!isNaN(index)) {
 				deleteDnsEntry(index);
 			}
+		});
+		$("#dnsList").on("change", "[data-entry-toggle]", function () {
+			if ($(this).prop("disabled")) {
+				return;
+			}
+			if (!configLoaded || !config || !(config.dns instanceof Array)) {
+				return;
+			}
+			var index = parseInt($(this).attr("data-entry-toggle"), 10);
+			if (isNaN(index) || index < 0 || index >= config.dns.length) {
+				return;
+			}
+			var enabled = $(this).prop("checked") === true;
+			config.dns[index].enabled = enabled;
+			dirty = true;
+			renderDnsList();
+			renderHeroSummary();
+			updateDirtyUI();
+			showToast(enabled ? "条目已启用，请点击“保存配置”提交。" : "条目已暂停，请点击“保存配置”提交。", "info", 3000);
 		});
 		$(".js-save").on("click", saveConfig);
 		$(".js-update").on("click", updateNow);

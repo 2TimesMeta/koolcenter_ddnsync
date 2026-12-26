@@ -295,7 +295,14 @@ web_main(){
 			fi
 			;;
 		update_now)
-			http_response_json "$(ctl_json update '立即更新请求失败')"
+			local out
+			out=$(ctl_json update '立即更新请求失败')
+			if printf '%s' "${out}" | grep -q '"ok":true'; then
+				echo_date "🔄 已通知内核立即检测并同步 DNS 记录" >> "${LOG_FILE}"
+			else
+				echo_date "❌ 立即更新请求失败" >> "${LOG_FILE}"
+			fi
+			http_response_json "${out}"
 			;;
 		reload)
 			http_response_json "$(ctl_json reload '重载请求失败')"
