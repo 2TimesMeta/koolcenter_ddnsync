@@ -1648,7 +1648,54 @@
 .ds-family-status .ds-domain { background: var(--mc-surface-alt); }
 .ds-status-message { margin-top: 6px; color: var(--mc-subtext); font-size: 11.5px; line-height: 1.55; word-break: break-word; }
 .ds-status-message.is-error { color: var(--mc-err); }
+.ds-status-message.is-warn { color: var(--mc-warn); }
 .ds-status-time { margin-top: 5px; color: var(--mc-subtext); font-size: 11px; line-height: 1.5; }
+
+/* 证书任务卡片与证书文件路径 */
+.ds-cert-meta {
+	display: flex;
+	align-items: baseline;
+	flex-wrap: wrap;
+	gap: 4px 14px;
+	margin-top: 8px;
+	color: var(--mc-subtext);
+	font-size: 11.5px;
+	line-height: 1.55;
+	word-break: break-word;
+}
+.ds-cert-meta strong { color: var(--mc-text); font-weight: 600; }
+.ds-cert-expiry {
+	margin-top: 7px;
+	color: var(--mc-text);
+	font-size: 12px;
+	line-height: 1.55;
+	word-break: break-word;
+}
+.ds-cert-expiry.is-warn { color: var(--mc-warn); }
+.ds-cert-expiry.is-error { color: var(--mc-err); }
+.ds-cert-paths {
+	margin-top: 7px;
+	padding: 7px 9px;
+	border: 1px solid var(--mc-border);
+	border-radius: var(--mc-radius-sm);
+	background: var(--mc-surface);
+	color: var(--mc-subtext);
+	font-size: 11px;
+	line-height: 1.65;
+	word-break: break-word;
+}
+.ds-cert-paths code {
+	padding: 1px 4px;
+	border-radius: 3px;
+	background: var(--mc-code-bg);
+	color: var(--mc-code-text);
+	font-family: Consolas, "Microsoft YaHei", monospace;
+	font-size: 10.8px;
+	overflow-wrap: anywhere;
+}
+.ds-cert-path-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
+.ds-cert-path-row:first-child { margin-top: 0; }
+.ds-cert-path-label { color: var(--mc-muted); }
 
 .ds-pill {
 	display: inline-flex;
@@ -2031,6 +2078,7 @@
 													<div class="ds-tabs" role="tablist" aria-label="设置分类">
 														<button type="button" id="tabBasic" class="ds-tab is-active" role="tab" aria-selected="true" aria-controls="panelBasic" data-ds-tab="basic" tabindex="0">基础设置</button>
 														<button type="button" id="tabDns" class="ds-tab" role="tab" aria-selected="false" aria-controls="panelDns" data-ds-tab="dns" tabindex="-1">DNS 解析</button>
+														<button type="button" id="tabCert" class="ds-tab" role="tab" aria-selected="false" aria-controls="panelCert" data-ds-tab="cert" tabindex="-1">证书</button>
 														<button type="button" id="tabWebhook" class="ds-tab" role="tab" aria-selected="false" aria-controls="panelWebhook" data-ds-tab="webhook" tabindex="-1">Webhook</button>
 													</div>
 													<span id="dirtyBadge" class="mc-badge mc-badge-neutral mc-hidden">有未保存修改</span>
@@ -2229,6 +2277,32 @@
 															</div>
 														</div>
 													</section>
+
+													<section id="panelCert" class="ds-tab-panel mc-hidden" role="tabpanel" aria-labelledby="tabCert" aria-hidden="true">
+														<div class="ds-panel-toolbar">
+															<div class="ds-panel-intro">
+																<div class="ds-panel-title-row">
+																	<div class="ds-panel-title">证书任务</div>
+																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertPanel" aria-label="查看证书任务说明" aria-expanded="false" aria-controls="dsTip">?</button>
+																</div>
+																<div class="ds-hint">通过 DNS-01 自动申请与续期，只输出证书文件，不修改路由器管理 HTTPS。</div>
+																<div id="tipCertPanel" class="ds-tip-source" hidden>
+																	<p>每个证书任务选择一个 ACME CA、一组域名和一个 DNS 解析条目。签发与续期时，DDNSync 会调用该条目的 DNS 服务商 API 写入并清理 <code>_acme-challenge</code> TXT 记录。</p>
+																	<p>服务启用且任务开启自动续期时，内核会自动申请缺失证书，并在证书到期前约三分之一有效期时续期。证书文件保存在每个任务自己的目录中；不会部署到路由器管理页面的 HTTPS，也不会修改已有的 Let's Encrypt 证书。</p>
+																	<p>支持通配符域名。任务引用的 DNS 条目必须使用能够管理这些域名的凭据；Namecheap 与 Dynadot 需要先在该 DNS 条目中填写 API 凭据。</p>
+																</div>
+															</div>
+															<div class="ds-panel-actions">
+																<button type="button" id="btnCertRefresh" class="mc-btn mc-btn-sm">刷新状态</button>
+																<button type="button" id="btnAddCert" class="mc-btn mc-btn-primary mc-btn-sm" disabled="disabled">添加证书任务</button>
+															</div>
+														</div>
+														<div id="certServiceNotice" class="ds-banner mc-hidden" role="status"></div>
+														<div id="certStatusNotice" class="ds-banner is-error mc-hidden" role="alert"></div>
+														<div id="certList">
+															<div class="ds-empty"><strong>正在加载证书状态</strong><span>请稍候…</span></div>
+														</div>
+													</section>
 												</div>
 											</div>
 
@@ -2412,6 +2486,129 @@
 		</div>
 	</div>
 
+	<div id="certMask" class="mc-wrap mc-modal-mask ds-modal-mask mc-hidden" aria-hidden="true">
+		<div class="mc-modal ds-modal-wide" role="dialog" aria-modal="true" aria-labelledby="certTitle">
+			<div class="mc-modal-head">
+				<div class="mc-modal-title"><span id="certTitle">添加证书任务</span></div>
+				<button type="button" id="certCloseTop" class="mc-modal-close" title="关闭" aria-label="关闭">&times;</button>
+			</div>
+			<div class="mc-modal-body ds-modal-scroll">
+				<div class="ds-entry-enabled-row">
+					<div class="ds-field-label-row">
+						<label class="ds-family-enable" for="certEnabled"><input type="checkbox" id="certEnabled" />启用该证书任务</label>
+						<label class="ds-family-enable" for="certAutoRenew"><input type="checkbox" id="certAutoRenew" />自动续期</label>
+						<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertEnable" aria-label="查看任务启用与自动续期说明" aria-expanded="false" aria-controls="dsTip">?</button>
+					</div>
+					<div id="tipCertEnable" class="ds-tip-source" hidden>停用后不会自动申请或续期，已有证书文件不会删除；关闭自动续期后仍可在列表中使用“立即申请/续期”。启用自动续期时，若尚无证书，内核也会自动完成首次申请。</div>
+				</div>
+				<div class="ds-form-grid">
+					<div class="ds-field">
+						<label class="ds-field-label" for="certName">任务名称</label>
+						<input type="text" id="certName" class="mc-input" maxlength="80" placeholder="例如：网站通配符证书" autocomplete="off" />
+					</div>
+					<div class="ds-field">
+						<div class="ds-field-label-row">
+							<label class="ds-field-label" for="certCa">证书 CA</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertCa" aria-label="查看证书 CA 说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
+						<select id="certCa" class="mc-select"></select>
+						<div id="tipCertCa" class="ds-tip-source" hidden>
+							<p>Let's Encrypt 无需 EAB，是默认推荐；Google Trust Services 需要 GCP 项目的 EAB 凭据；ZeroSSL 当前仍可签发免费通配符证书，但免费计划已宣布自 2027-01-01 起不再包含通配符。</p>
+							<p>选择“自定义 ACME 目录”时，请填写支持 DNS-01 的 ACME 目录地址。</p>
+						</div>
+					</div>
+					<div id="certStagingWrap" class="ds-field ds-field-span2 mc-hidden">
+						<div class="ds-check-row">
+							<label class="ds-family-enable" for="certStaging"><input type="checkbox" id="certStaging" />使用测试环境（staging）</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertStaging" aria-label="查看测试环境说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
+						<div id="tipCertStaging" class="ds-tip-source" hidden>测试环境证书不受公开信任，仅用于验证 DNS 凭据和签发流程。Let's Encrypt 与 Google Trust Services 提供测试目录。</div>
+					</div>
+					<div class="ds-field ds-field-span2">
+						<div class="ds-field-label-row">
+							<label class="ds-field-label" for="certDirectoryUrl">ACME 目录地址</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertDirectory" aria-label="查看 ACME 目录地址说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
+						<input type="text" id="certDirectoryUrl" class="mc-input" maxlength="2048" placeholder="留空使用所选 CA 的默认目录；自定义 CA 必填" autocomplete="off" spellcheck="false" />
+						<div id="certDirectoryHint" class="ds-hint"></div>
+						<div id="tipCertDirectory" class="ds-tip-source" hidden>
+							<p>选择内置 CA 时可留空，内核会使用该 CA 的官方目录（勾选测试环境时使用测试目录）。填写后会覆盖所选 CA 的默认目录，适合私有 ACME 服务或自定义环境。</p>
+							<p>目录地址必须以 <code>https://</code> 开头。</p>
+						</div>
+					</div>
+					<div class="ds-field">
+						<div class="ds-field-label-row">
+							<label class="ds-field-label" for="certEmail">账户邮箱（可选）</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertEmail" aria-label="查看账户邮箱说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
+						<input type="email" id="certEmail" class="mc-input" maxlength="254" placeholder="例如 admin@example.com" autocomplete="off" spellcheck="false" />
+						<div id="tipCertEmail" class="ds-tip-source" hidden>首次为某个 ACME 目录注册账户时使用，用于接收 CA 通知；同一目录已有账户时沿用原账户邮箱。</div>
+					</div>
+					<div class="ds-field">
+						<div class="ds-field-label-row">
+							<label class="ds-field-label" for="certProfile">Profile（可选）</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertProfile" aria-label="查看 Profile 说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
+						<input type="text" id="certProfile" class="mc-input" maxlength="100" placeholder="例如 classic / tlsserver / shortlived" autocomplete="off" spellcheck="false" />
+						<div id="tipCertProfile" class="ds-tip-source" hidden>仅当所选 CA 支持 ACME profile 时使用。Let's Encrypt 常见值为 classic、tlsserver、shortlived；Google Trust Services 为 standard、minimal。留空使用 CA 默认 profile。</div>
+					</div>
+					<div class="ds-field">
+						<div class="ds-field-label-row">
+							<label class="ds-field-label" for="certEabKid">EAB KID</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertEab" aria-label="查看外部账户绑定说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
+						<input type="text" id="certEabKid" class="mc-input" maxlength="512" placeholder="外部账户 KID" autocomplete="off" spellcheck="false" />
+						<div id="certEabHint" class="ds-hint"></div>
+						<div id="tipCertEab" class="ds-tip-source" hidden>
+							<p>Google Trust Services 与 ZeroSSL 注册账户时需要外部账户绑定（EAB）。KID 和 HMAC 密钥需同时填写。</p>
+							<p>Google Trust Services 的 EAB 凭据在启用 Google Cloud Public CA API 后创建，新生成的一次性 EAB 凭据通常需要在 7 天内使用；ZeroSSL 可在账户面板获取 EAB 凭据。</p>
+							<p>已保存的 HMAC 密钥只以 ******** 返回；保持 ******** 不变即可沿用，清空并保存会删除已保存的密钥。</p>
+						</div>
+					</div>
+					<div class="ds-field">
+						<label class="ds-field-label" for="certEabHmac">EAB HMAC 密钥</label>
+						<input type="password" id="certEabHmac" class="mc-input" maxlength="1024" placeholder="外部账户 HMAC 密钥" autocomplete="off" spellcheck="false" />
+					</div>
+					<div class="ds-field ds-field-span2">
+						<div class="ds-field-label-row">
+							<label class="ds-field-label" for="certDomains">证书域名</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertDomains" aria-label="查看证书域名说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
+						<textarea id="certDomains" class="mc-input ds-textarea" rows="4" placeholder="每行一个域名，例如 example.com 和 *.example.com" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false"></textarea>
+						<div id="tipCertDomains" class="ds-tip-source" hidden>
+							<p>通配符证书只覆盖一级子域，例如 <code>*.example.com</code> 不包含 example.com 本身；如需同时覆盖，请把 example.com 和 *.example.com 都填写。</p>
+							<p>域名必须由所选 DNS 解析条目的服务商管理，且该服务商的凭据需要具备 DNS 记录读写权限。CNAME 委托给其他服务商的情况请确保最终 TXT 记录可被管理。</p>
+						</div>
+					</div>
+					<div class="ds-field ds-field-span2">
+						<div class="ds-field-label-row">
+							<label class="ds-field-label" for="certDnsEntry">DNS 凭据条目</label>
+							<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertDnsEntry" aria-label="查看 DNS 凭据条目说明" aria-expanded="false" aria-controls="dsTip">?</button>
+						</div>
+						<select id="certDnsEntry" class="mc-select"></select>
+						<div id="certDnsEntryHint" class="ds-hint"></div>
+						<div id="tipCertDnsEntry" class="ds-tip-source" hidden>
+							<p>使用“DNS 解析”页中已保存的服务商凭据写入 TXT 挑战记录；条目的 DDNS 开关可以关闭，但凭据必须有效。</p>
+							<p>Namecheap 需要在该 DNS 条目中填写 API 用户名、API Key、账号用户名和白名单 IPv4；Dynadot 需要填写旧版 Domain API Key 与根域名。详细字段说明见 DNS 解析页的凭据表单。</p>
+						</div>
+					</div>
+					<div class="ds-field ds-field-span2">
+						<div id="certCaWarning" class="ds-banner mc-hidden"></div>
+					</div>
+					<div class="ds-field ds-field-span2">
+						<div class="ds-check-row">
+							<label class="ds-family-enable" for="certTerms"><input type="checkbox" id="certTerms" />我已阅读并同意所选 CA 的服务条款</label>
+						</div>
+					</div>
+				</div>
+			</div>
+			<div class="mc-modal-foot">
+				<button type="button" id="certCancel" class="mc-btn">取消</button>
+				<button type="button" id="certConfirm" class="mc-btn mc-btn-primary">确定</button>
+			</div>
+		</div>
+	</div>
+
 	<div id="logMask" class="mc-wrap mc-modal-mask ds-modal-mask mc-hidden" aria-hidden="true">
 		<div class="mc-modal ds-log-modal" role="dialog" aria-modal="true" aria-labelledby="logTitle">
 			<div class="mc-modal-head">
@@ -2459,6 +2656,10 @@
 	var providerList = [];
 	var providerByName = {};
 	var providersLoaded = false;
+	var caPresetList = [];
+	var caPresetByName = {};
+	var txtProviders = [];
+	var txtProviderSet = {};
 	var interfacesList = [];
 	var config = null;
 	var configLoaded = false;
@@ -2473,6 +2674,14 @@
 	var applyInFlight = false;
 	var updateInFlight = false;
 	var webhookTestInFlight = false;
+	var certStatus = null;
+	var certStatusNow = 0;
+	var certStatusLoaded = false;
+	var certStatusError = "";
+	var certStatusInFlight = false;
+	var certStatusTimer = null;
+	var certEditState = null;
+	var certRequestInFlight = {};
 	var booted = false;
 	var editState = null;
 	var logState = { timer: null, wait: false, onDone: null, startedAt: 0, generation: 0 };
@@ -2486,6 +2695,7 @@
 	var settingsTabDefs = [
 		{ name: "basic", tabId: "tabBasic", panelId: "panelBasic" },
 		{ name: "dns", tabId: "tabDns", panelId: "panelDns" },
+		{ name: "cert", tabId: "tabCert", panelId: "panelCert" },
 		{ name: "webhook", tabId: "tabWebhook", panelId: "panelWebhook" }
 	];
 	var activeSettingsTab = "basic";
@@ -2997,6 +3207,14 @@
 		if (moveFocus) {
 			$("#" + settingsTabDefs[targetIndex].tabId).trigger("focus");
 		}
+		if (activeSettingsTab === "cert") {
+			if (configLoaded) {
+				refreshCertStatus(true, null);
+			}
+			scheduleCertStatusPolling();
+		} else {
+			stopCertStatusPolling();
+		}
 	}
 
 	function onSettingsTabKeydown(e) {
@@ -3029,6 +3247,16 @@
 	function settingsTabForErrorMessage(message) {
 		if (message.indexOf("Webhook") === 0 || message.indexOf("请求头") === 0) {
 			return "webhook";
+		}
+		if (message.indexOf("证书任务") === 0 ||
+			message.indexOf("证书域名") === 0 ||
+			message.indexOf("证书 CA") === 0 ||
+			message.indexOf("ACME 目录") === 0 ||
+			message.indexOf("EAB ") === 0) {
+			return "cert";
+		}
+		if (message.indexOf("Namecheap") >= 0 || message.indexOf("Dynadot 旧版") >= 0) {
+			return "dns";
 		}
 		if (message.indexOf("DNS 条目") === 0) {
 			return "dns";
@@ -3075,11 +3303,29 @@
 						providerByName[String(providerList[i].name)] = providerList[i];
 					}
 				}
+				caPresetList = data.ca_presets instanceof Array ? data.ca_presets : [];
+				caPresetByName = {};
+				for (var cp = 0; cp < caPresetList.length; cp++) {
+					if (isObject(caPresetList[cp]) && caPresetList[cp].id) {
+						caPresetByName[String(caPresetList[cp].id)] = caPresetList[cp];
+					}
+				}
+				txtProviders = data.txt_providers instanceof Array ? data.txt_providers : [];
+				txtProviderSet = {};
+				for (var tp = 0; tp < txtProviders.length; tp++) {
+					if (typeof txtProviders[tp] === "string" && txtProviders[tp]) {
+						txtProviderSet[txtProviders[tp]] = true;
+					}
+				}
 				providersLoaded = true;
 				clearBootFailure("providers");
 			} else {
 				providerList = [];
 				providerByName = {};
+				caPresetList = [];
+				caPresetByName = {};
+				txtProviders = [];
+				txtProviderSet = {};
 				providersLoaded = false;
 				if (data.ok) {
 					setBootFailure("providers", "没有可用的 DNS 服务商，请确认后端版本与插件匹配。");
@@ -3116,6 +3362,10 @@
 				dirty = false;
 				clearBootFailure("config");
 				renderAll();
+				if (activeSettingsTab === "cert") {
+					refreshCertStatus(true, null);
+					scheduleCertStatusPolling();
+				}
 				done(true);
 			} else {
 				config = null;
@@ -3177,6 +3427,12 @@
 		}
 		for (var i = 0; i < cfg.dns.length; i++) {
 			cfg.dns[i] = normalizeEntry(cfg.dns[i]);
+		}
+		if (!(cfg.certificates instanceof Array)) {
+			cfg.certificates = [];
+		}
+		for (var ci = 0; ci < cfg.certificates.length; ci++) {
+			cfg.certificates[ci] = normalizeCertificateTask(cfg.certificates[ci]);
 		}
 		if (!isObject(cfg.webhook)) {
 			cfg.webhook = {};
@@ -3263,6 +3519,53 @@
 		return family;
 	}
 
+	function normalizeCertificateTask(task) {
+		if (!isObject(task)) {
+			task = {};
+		}
+		if (typeof task.id !== "string") {
+			task.id = task.id === null || typeof task.id === "undefined" ? "" : String(task.id);
+		}
+		if (typeof task.name !== "string") {
+			task.name = task.name === null || typeof task.name === "undefined" ? "" : String(task.name);
+		}
+		task.enabled = task.enabled !== false;
+		task.auto_renew = task.auto_renew !== false;
+		if (typeof task.ca !== "string" || !task.ca) {
+			task.ca = "letsencrypt";
+		}
+		task.staging = task.staging === true;
+		var stringFields = ["directory_url", "email", "eab_kid", "eab_hmac_key", "profile", "dns_entry_id"];
+		for (var i = 0; i < stringFields.length; i++) {
+			var key = stringFields[i];
+			if (typeof task[key] !== "string") {
+				task[key] = task[key] === null || typeof task[key] === "undefined" ? "" : String(task[key]);
+			}
+		}
+		task.terms_of_service_agreed = task.terms_of_service_agreed === true;
+		var domains = [];
+		var seen = {};
+		if (task.domains instanceof Array) {
+			for (var d = 0; d < task.domains.length; d++) {
+				if (typeof task.domains[d] !== "string") {
+					continue;
+				}
+				var domain = trimStr(task.domains[d]);
+				if (!domain) {
+					continue;
+				}
+				var lower = domain.toLowerCase();
+				if (seen[lower]) {
+					continue;
+				}
+				seen[lower] = true;
+				domains.push(domain);
+			}
+		}
+		task.domains = domains;
+		return task;
+	}
+
 	function firstInterfaceForFamily(familyKey) {
 		for (var i = 0; i < interfacesList.length; i++) {
 			var item = interfacesList[i];
@@ -3318,6 +3621,7 @@
 		renderBasic();
 		renderWebhook();
 		renderDnsList();
+		renderCertList();
 		renderHeroSummary();
 		renderStatus();
 		updateDirtyUI();
@@ -3399,6 +3703,15 @@
 		$("[data-entry-edit]").prop("disabled", locked || !providersLoaded);
 		$("[data-entry-delete]").prop("disabled", locked);
 		$("[data-entry-toggle]").prop("disabled", locked);
+		var certMetaUnavailable = !providersLoaded || !certificateMetaReady();
+		$("#btnAddCert")
+			.prop("disabled", locked || certMetaUnavailable)
+			.attr("title", locked ? "配置正在保存或应用" : (certMetaUnavailable ? "证书 CA 元数据尚未加载" : "添加证书任务"));
+		$("#btnCertRefresh").prop("disabled", certStatusInFlight);
+		$("[data-cert-edit], [data-cert-delete], [data-cert-toggle]").prop("disabled", locked);
+		updateCertificateActionButtons();
+		updateCertServiceNotice();
+		updateCertStatusNotice();
 	}
 
 	function markDirty() {
@@ -3560,6 +3873,418 @@
 		$list.html(html);
 		lastRenderedStateSig = stateSignature();
 		updateDirtyUI();
+	}
+
+	function certificateMetaReady() {
+		return providerList.length > 0 && caPresetList.length > 0 && txtProviders.length > 0;
+	}
+
+	function certificateServiceReady() {
+		return isServiceEnabled() && !!(appState && appState.running === true);
+	}
+
+	function findDnsEntryInConfig(cfg, id) {
+		if (!cfg || !(cfg.dns instanceof Array) || !id) {
+			return null;
+		}
+		var wanted = String(id);
+		for (var i = 0; i < cfg.dns.length; i++) {
+			var entry = cfg.dns[i];
+			if (isObject(entry) && String(entry.id || "") === wanted) {
+				return entry;
+			}
+		}
+		return null;
+	}
+
+	function findDnsEntryById(id) {
+		return findDnsEntryInConfig(config, id);
+	}
+
+	function eligibleCertificateDnsEntries() {
+		var result = [];
+		if (!config || !(config.dns instanceof Array)) {
+			return result;
+		}
+		for (var i = 0; i < config.dns.length; i++) {
+			var entry = config.dns[i];
+			if (isObject(entry) && entry.id && txtProviderSet[String(entry.provider || "")]) {
+				result.push(entry);
+			}
+		}
+		return result;
+	}
+
+	function certificateTaskDisplayName(task, index) {
+		if (task && task.name) {
+			return String(task.name);
+		}
+		return "未命名证书任务 " + (index + 1);
+	}
+
+	function certificateTaskErrorLabel(task, index) {
+		var name = task && task.name ? String(task.name) : "未命名";
+		return "证书任务 " + (index + 1) + "（" + name + "）";
+	}
+
+	function certificateCaTitle(task) {
+		var id = task && task.ca ? String(task.ca) : "";
+		var preset = caPresetByName[id];
+		if (preset && preset.title) {
+			return String(preset.title);
+		}
+		return id || "未选择 CA";
+	}
+
+	function certificateStatusEntry(id) {
+		if (!certStatus || !(certStatus.tasks instanceof Array) || !id) {
+			return null;
+		}
+		var wanted = String(id);
+		for (var i = 0; i < certStatus.tasks.length; i++) {
+			var entry = certStatus.tasks[i];
+			if (isObject(entry) && String(entry.id || "") === wanted) {
+				return entry;
+			}
+		}
+		return null;
+	}
+
+	function certificateStateDisplay(task, status) {
+		if (!task) {
+			return { label: "未知", cls: "is-muted" };
+		}
+		if (task.enabled === false) {
+			return { label: "已停用", cls: "is-warn" };
+		}
+		if (!task.id) {
+			return { label: "待保存", cls: "is-muted" };
+		}
+		if (!status) {
+			return { label: certStatusLoaded ? "待检测" : "读取中", cls: "is-muted" };
+		}
+		var state = String(status.state || "");
+		if (state === "valid") {
+			var notAfter = Number(status.not_after) || 0;
+			var now = certStatusNow || Math.floor(new Date().getTime() / 1000);
+			if (notAfter > 0 && notAfter <= now) {
+				return { label: "已过期", cls: "is-error" };
+			}
+			return { label: "有效", cls: "is-ok" };
+		}
+		if (state === "issuing") {
+			return { label: "申请中", cls: "is-warn" };
+		}
+		if (state === "error") {
+			return { label: "失败", cls: "is-error" };
+		}
+		if (state === "idle") {
+			return { label: "未申请", cls: "is-muted" };
+		}
+		if (state === "disabled") {
+			return { label: "已停用", cls: "is-warn" };
+		}
+		return { label: "待检测", cls: "is-muted" };
+	}
+
+	function certificateExpiryInfo(status) {
+		if (!status) {
+			return null;
+		}
+		var notAfter = Number(status.not_after) || 0;
+		if (!notAfter) {
+			return null;
+		}
+		var now = certStatusNow || Math.floor(new Date().getTime() / 1000);
+		if (notAfter <= now) {
+			var daysOver = Math.max(1, Math.ceil((now - notAfter) / 86400));
+			return {
+				text: "已过期 " + daysOver + " 天（有效期至 " + fmtDateTime(notAfter) + "）",
+				cls: "is-error"
+			};
+		}
+		var days = Math.max(1, Math.ceil((notAfter - now) / 86400));
+		var nearDue = false;
+		var notBefore = Number(status.not_before) || 0;
+		if (notBefore > 0 && notAfter > notBefore) {
+			var lifetime = notAfter - notBefore;
+			var windowSecs = Math.min(Math.floor(lifetime / 3), 30 * 86400);
+			if (windowSecs > 0 && now >= notAfter - windowSecs) {
+				nearDue = true;
+			}
+		}
+		return {
+			text: "有效期至 " + fmtDateTime(notAfter) + "（约剩余 " + days + " 天" +
+				(nearDue ? "，已进入续期窗口" : "") + "）",
+			cls: nearDue ? "is-warn" : ""
+		};
+	}
+
+	function certificateStatusMessageHtml(status) {
+		if (!status || !status.message) {
+			return "";
+		}
+		var state = String(status.state || "");
+		var cls = "ds-status-message";
+		var prefix = "";
+		if (state === "error") {
+			cls += " is-error";
+			prefix = "错误：";
+		} else if (state === "valid") {
+			cls += " is-warn";
+			prefix = "提示：";
+		}
+		return '<div class="' + cls + '">' + esc(prefix + String(status.message)) + '</div>';
+	}
+
+	function renderCertList() {
+		var $list = $("#certList");
+		if (!configLoaded || !config) {
+			var message = bootFailures.config || "配置尚未加载。";
+			$list.html('<div class="ds-empty is-error"><strong>配置不可用</strong><span>' + esc(message) + '</span></div>');
+			return;
+		}
+		var tasks = config.certificates instanceof Array ? config.certificates : [];
+		if (!tasks.length) {
+			$list.html('<div class="ds-empty"><strong>还没有证书任务</strong><span>证书任务会引用“DNS 解析”中的服务商凭据，通过 DNS-01 自动申请和续期证书。请先准备可用于 TXT 验证的 DNS 条目，再点击“添加证书任务”。</span></div>');
+			updateDirtyUI();
+			return;
+		}
+		var html = "";
+		for (var i = 0; i < tasks.length; i++) {
+			var task = tasks[i];
+			var status = task.id ? certificateStatusEntry(task.id) : null;
+			var state = certificateStateDisplay(task, status);
+			var name = certificateTaskDisplayName(task, i);
+			var entry = findDnsEntryById(task.dns_entry_id);
+			var entryLabel = "未选择";
+			if (entry) {
+				entryLabel = (entry.name ? String(entry.name) : "未命名条目") + " · " + providerDisplayName(entry.provider);
+				if (entry.enabled === false) {
+					entryLabel += "（已暂停）";
+				}
+			} else if (task.dns_entry_id) {
+				entryLabel = "引用的条目不存在";
+			}
+			html += '<div class="ds-entry ds-cert-entry' + (task.enabled === false ? ' is-paused' : '') + '">';
+			html += '<div class="ds-entry-head">';
+			html += '<div class="ds-entry-title">';
+			html += '<span class="ds-entry-name">' + esc(name) + '</span>';
+			html += '<span class="mc-badge mc-badge-neutral">' + esc(certificateCaTitle(task)) + '</span>';
+			if (task.staging) {
+				html += '<span class="mc-badge ds-badge-warn">测试环境</span>';
+			}
+			if (task.auto_renew === false) {
+				html += '<span class="mc-badge mc-badge-neutral">手动续期</span>';
+			}
+			html += '<span class="ds-pill ' + state.cls + '">' + esc(state.label) + '</span>';
+			html += '</div>';
+			html += '<div class="ds-entry-actions">';
+			html += '<label class="ds-entry-enable" title="启用或暂停该证书任务">' +
+				'<span class="ds-entry-enable-text">启用</span>' +
+				'<span class="mc-switch mc-switch-sm"><input type="checkbox" data-cert-toggle="' + i + '" aria-label="启用证书任务 ' + esc(name) + '"' +
+				(task.enabled !== false ? ' checked="checked"' : '') +
+				' /><span class="mc-slider"></span></span></label>';
+			html += '<button type="button" class="mc-btn mc-btn-sm" data-cert-request="' + i + '">立即申请/续期</button>';
+			html += '<button type="button" class="mc-btn mc-btn-sm" data-cert-edit="' + i + '">编辑</button>';
+			html += '<button type="button" class="mc-btn mc-btn-sm mc-btn-quiet ds-danger" data-cert-delete="' + i + '">删除</button>';
+			html += '</div>';
+			html += '</div>';
+			html += '<div class="ds-cert-meta">';
+			html += '<span>DNS 凭据：<strong>' + esc(entryLabel) + '</strong></span>';
+			html += '<span>自动续期：<strong>' + (task.auto_renew === false ? "关闭" : "开启") + '</strong></span>';
+			if (task.profile) {
+				html += '<span>Profile：<strong>' + esc(task.profile) + '</strong></span>';
+			}
+			html += '</div>';
+			if (task.domains && task.domains.length) {
+				html += '<div class="ds-domains">';
+				for (var d = 0; d < task.domains.length; d++) {
+					html += '<span class="ds-domain" title="' + esc(task.domains[d]) + '">' + esc(task.domains[d]) + '</span>';
+				}
+				html += '</div>';
+			} else {
+				html += '<div class="ds-status-message">尚未填写证书域名。</div>';
+			}
+			var expiry = certificateExpiryInfo(status);
+			if (expiry) {
+				html += '<div class="ds-cert-expiry ' + expiry.cls + '">' + esc(expiry.text) + '</div>';
+			}
+			html += certificateStatusMessageHtml(status);
+			if (status) {
+				var timeParts = [];
+				if (status.last_success_at) {
+					timeParts.push("上次签发：" + fmtDateTime(status.last_success_at));
+				}
+				if (status.last_attempt_at &&
+					(status.state === "error" || status.state === "issuing") &&
+					status.last_attempt_at !== status.last_success_at) {
+					timeParts.push((status.state === "error" ? "上次尝试：" : "开始时间：") + fmtDateTime(status.last_attempt_at));
+				}
+				if (timeParts.length) {
+					html += '<div class="ds-status-time">' + esc(timeParts.join(" · ")) + '</div>';
+				}
+			}
+			if (status &&
+				(Number(status.not_after) > 0 || Number(status.last_success_at) > 0) &&
+				(status.output_dir || status.fullchain_path || status.privkey_path)) {
+				html += '<div class="ds-cert-paths">';
+				if (status.output_dir) {
+					html += '<div class="ds-cert-path-row"><span class="ds-cert-path-label">证书目录</span><code>' + esc(status.output_dir) + '</code></div>';
+				}
+				if (status.fullchain_path) {
+					html += '<div class="ds-cert-path-row"><span class="ds-cert-path-label">完整链</span><code>' + esc(status.fullchain_path) + '</code></div>';
+				}
+				if (status.privkey_path) {
+					html += '<div class="ds-cert-path-row"><span class="ds-cert-path-label">私钥</span><code>' + esc(status.privkey_path) + '</code></div>';
+				}
+				html += '</div>';
+			}
+			html += '</div>';
+		}
+		$list.html(html);
+		updateDirtyUI();
+	}
+
+	function updateCertificateActionButtons() {
+		var locked = !configLoaded || saveInFlight || applyInFlight;
+		var serviceReady = certificateServiceReady();
+		$("[data-cert-request]").each(function () {
+			var $button = $(this);
+			var index = parseInt($button.attr("data-cert-request"), 10);
+			var task = (configLoaded && config && config.certificates instanceof Array && !isNaN(index))
+				? config.certificates[index]
+				: null;
+			var id = task && task.id ? String(task.id) : "";
+			if (id && certRequestInFlight[id] && (Date.now() - certRequestInFlight[id]) > 8000) {
+				delete certRequestInFlight[id];
+			}
+			var inFlight = !!(id && certRequestInFlight[id]);
+			var status = id ? certificateStatusEntry(id) : null;
+			var issuing = !!(status && status.state === "issuing");
+			var disabled = locked || dirty || !serviceReady || !task || task.enabled === false ||
+				!id || inFlight || issuing;
+			var reason = "";
+			if (disabled) {
+				if (locked) {
+					reason = "配置正在保存或应用";
+				} else if (dirty) {
+					reason = "请先点击“保存配置”";
+				} else if (!serviceReady) {
+					reason = "请先启用并启动 DDNSync 服务";
+				} else if (!task) {
+					reason = "证书任务不存在，请刷新页面";
+				} else if (!task.enabled) {
+					reason = "请先启用该证书任务";
+				} else if (!id) {
+					reason = "请先保存配置";
+				} else if (issuing) {
+					reason = "证书正在申请中";
+				} else if (inFlight) {
+					reason = "已提交申请，正在等待内核处理";
+				}
+			}
+			$button.prop("disabled", disabled)
+				.attr("title", reason || "立即向 CA 申请或续期一次证书")
+				.text((inFlight || issuing) ? "申请中…" : "立即申请/续期");
+		});
+	}
+
+	function updateCertServiceNotice() {
+		var $notice = $("#certServiceNotice");
+		if (!$notice.length) {
+			return;
+		}
+		if (!appState) {
+			$notice.addClass("mc-hidden").text("");
+			return;
+		}
+		if (!isServiceEnabled()) {
+			$notice.removeClass("mc-hidden is-error").text("DDNSync 服务未启用：证书任务不会自动申请或续期；请先启用服务并保存配置。");
+			return;
+		}
+		if (appState.running !== true) {
+			$notice.removeClass("mc-hidden").addClass("is-error").text("DDNSync 内核未运行：证书任务不会自动申请或续期；请查看插件日志或重新启动服务。");
+			return;
+		}
+		$notice.addClass("mc-hidden").text("");
+	}
+
+	function updateCertStatusNotice() {
+		var $notice = $("#certStatusNotice");
+		if (!$notice.length) {
+			return;
+		}
+		if (certStatusError) {
+			$notice.removeClass("mc-hidden").text("证书状态读取失败：" + certStatusError + "。");
+		} else {
+			$notice.addClass("mc-hidden").text("");
+		}
+	}
+
+	function refreshCertStatus(silent, done) {
+		if (!configLoaded) {
+			if (typeof done === "function") {
+				done();
+			}
+			return;
+		}
+		if (certStatusInFlight) {
+			if (typeof done === "function") {
+				setTimeout(done, 400);
+			}
+			return;
+		}
+		certStatusInFlight = true;
+		updateDirtyUI();
+		apiRequest("cert_status", null, null, function (result) {
+			certStatusInFlight = false;
+			var data = apiData(result, "证书状态读取失败");
+			if (data.ok) {
+				certStatus = isObject(data.status) ? data.status : { updated_at: 0, tasks: [] };
+				if (!(certStatus.tasks instanceof Array)) {
+					certStatus.tasks = [];
+				}
+				certStatusNow = typeof data.now === "number" ? data.now : 0;
+				certStatusLoaded = true;
+				certStatusError = "";
+			} else {
+				certStatusError = errorText(data, "证书状态读取失败");
+				if (!silent && activeSettingsTab === "cert") {
+					showToast("证书状态读取失败：" + certStatusError, "error");
+				}
+			}
+			renderCertList();
+			updateDirtyUI();
+			if (typeof done === "function") {
+				done();
+			}
+		});
+	}
+
+	function stopCertStatusPolling() {
+		if (certStatusTimer) {
+			clearTimeout(certStatusTimer);
+			certStatusTimer = null;
+		}
+	}
+
+	function scheduleCertStatusPolling() {
+		stopCertStatusPolling();
+		if (activeSettingsTab !== "cert") {
+			return;
+		}
+		certStatusTimer = setTimeout(function () {
+			certStatusTimer = null;
+			if (activeSettingsTab !== "cert") {
+				return;
+			}
+			if (!document.hidden) {
+				refreshCertStatus(true, scheduleCertStatusPolling);
+			} else {
+				scheduleCertStatusPolling();
+			}
+		}, 4000);
 	}
 
 	function renderHeroSummary() {
@@ -3923,6 +4648,11 @@
 		return rest.length > 0 && rest.charAt(0) !== "/";
 	}
 
+	function isHttpsUrl(value) {
+		var text = trimStr(value);
+		return text.substring(0, 8) === "https://" && isHttpUrl(text);
+	}
+
 	function validateDomainName(domain) {
 		var text = trimStr(domain);
 		if (!text || text.length > 253) {
@@ -3944,6 +4674,130 @@
 			}
 		}
 		return true;
+	}
+
+	function findCaPreset(id) {
+		return caPresetByName[String(id || "")] || null;
+	}
+
+	function validateCertificateDomain(domain) {
+		var text = trimStr(domain);
+		if (!text) {
+			return false;
+		}
+		if (text.substring(0, 2) === "*.") {
+			text = text.substring(2);
+		}
+		if (text.indexOf("*") >= 0) {
+			return false;
+		}
+		return validateDomainName(text);
+	}
+
+	function credentialText(entry, key) {
+		if (!isObject(entry) || !isObject(entry.credentials)) {
+			return "";
+		}
+		return trimStr(entry.credentials[key]);
+	}
+
+	function validateCertificateDnsEntry(task, index, entry) {
+		var taskLabel = certificateTaskErrorLabel(task, index);
+		if (!entry) {
+			return taskLabel + "：引用的 DNS 条目不存在，请重新选择。";
+		}
+		var provider = String(entry.provider || "");
+		if (txtProviders.length > 0 && !txtProviderSet[provider]) {
+			return taskLabel + "：DNS 条目“" + (entry.name ? String(entry.name) : "未命名条目") +
+				"”的服务商 " + providerDisplayName(provider) + " 不支持 TXT 验证。";
+		}
+		var entryLabel = entry.name ? String(entry.name) : "未命名条目";
+		if (provider === "namecheap") {
+			var missing = [];
+			if (!credentialText(entry, "api_user")) missing.push("API 用户名");
+			if (!credentialText(entry, "api_key")) missing.push("API Key");
+			if (!credentialText(entry, "user_name")) missing.push("账号用户名");
+			if (!credentialText(entry, "client_ip")) missing.push("白名单 IPv4");
+			if (!credentialText(entry, "zone") &&
+				(!credentialText(entry, "sld") || !credentialText(entry, "tld"))) {
+				missing.push("根域名或 SLD+TLD");
+			}
+			if (missing.length) {
+				return "DNS 条目“" + entryLabel + "”缺少 Namecheap API 凭据：" + missing.join("、") +
+					"。请在“DNS 解析”标签页补全后再保存证书任务。";
+			}
+		} else if (provider === "dynadot") {
+			var dynadotMissing = [];
+			if (!credentialText(entry, "api_key")) dynadotMissing.push("旧版 Domain API Key");
+			if (!credentialText(entry, "zone")) dynadotMissing.push("根域名");
+			if (dynadotMissing.length) {
+				return "DNS 条目“" + entryLabel + "”缺少 Dynadot 凭据：" + dynadotMissing.join("、") +
+					"。请在“DNS 解析”标签页补全后再保存证书任务。";
+			}
+		}
+		return "";
+	}
+
+	function validateCertificateTaskForSave(task, index, cfg) {
+		var label = certificateTaskErrorLabel(task, index);
+		if (!isObject(task)) {
+			return label + " 不是有效的证书任务。";
+		}
+		var ca = trimStr(task.ca);
+		if (!ca) {
+			return label + "：请选择证书 CA。";
+		}
+		var preset = findCaPreset(ca);
+		if (caPresetList.length > 0 && !preset) {
+			return label + "：证书 CA 配置无效。";
+		}
+		if (preset && preset.id !== "custom" && task.staging === true && !preset.staging_url) {
+			return label + "：该 CA 不支持测试环境。";
+		}
+		var directoryUrl = trimStr(task.directory_url);
+		if (ca === "custom" && !directoryUrl) {
+			return label + "：自定义 CA 需要填写 ACME 目录地址。";
+		}
+		if (directoryUrl && !isHttpsUrl(directoryUrl)) {
+			return label + "：ACME 目录地址必须以 https:// 开头。";
+		}
+		var email = trimStr(task.email);
+		if (email && !/^[^\s@]+@[^\s@]+$/.test(email)) {
+			return label + "：账户邮箱格式不正确。";
+		}
+		var eabKid = trimStr(task.eab_kid);
+		var eabHmac = trimStr(task.eab_hmac_key);
+		if ((eabKid && !eabHmac) || (!eabKid && eabHmac)) {
+			return label + "：EAB KID 与 HMAC 密钥需要同时填写。";
+		}
+		var domains = task.domains instanceof Array ? task.domains : [];
+		if (!domains.length) {
+			return label + "：请至少填写一个证书域名。";
+		}
+		var seen = {};
+		for (var d = 0; d < domains.length; d++) {
+			var domain = trimStr(domains[d]);
+			if (!validateCertificateDomain(domain)) {
+				return label + "：证书域名无效：" + domain + "。";
+			}
+			var lower = domain.toLowerCase();
+			if (seen[lower]) {
+				return label + "：证书域名重复：" + domain + "。";
+			}
+			seen[lower] = true;
+		}
+		var entry = findDnsEntryInConfig(cfg, task.dns_entry_id);
+		if (!entry) {
+			return label + "：引用的 DNS 条目不存在，请重新选择。";
+		}
+		var dnsError = validateCertificateDnsEntry(task, index, entry);
+		if (dnsError) {
+			return dnsError;
+		}
+		if (task.terms_of_service_agreed !== true) {
+			return label + "：请勾选同意所选 CA 的服务条款。";
+		}
+		return "";
 	}
 
 	function parseDomainsText(text) {
@@ -4084,11 +4938,7 @@
 		if (!trimStr(entry.provider)) {
 			return label + " 未选择 DNS 服务商。";
 		}
-		var v4Enabled = isObject(entry.ipv4) && entry.ipv4.enable === true;
 		var v6Enabled = isObject(entry.ipv6) && entry.ipv6.enable === true;
-		if (entry.enabled !== false && !v4Enabled && !v6Enabled) {
-			return label + " 至少需要启用 IPv4 或 IPv6 之一。";
-		}
 		if (v6Enabled && !providerSupportsIpv6(entry.provider)) {
 			return label + " 的服务商不支持 IPv6。";
 		}
@@ -4163,6 +5013,15 @@
 				throw err;
 			}
 		}
+		if (!(payload.certificates instanceof Array)) {
+			payload.certificates = [];
+		}
+		for (var ci = 0; ci < payload.certificates.length; ci++) {
+			var certErr = validateCertificateTaskForSave(payload.certificates[ci], ci, payload);
+			if (certErr) {
+				throw certErr;
+			}
+		}
 		if (!isObject(payload.webhook)) {
 			payload.webhook = {};
 		}
@@ -4213,6 +5072,7 @@
 		}
 		saveInFlight = true;
 		updateDirtyUI();
+		var hasCertTasks = payload.certificates instanceof Array && payload.certificates.length > 0;
 		apiRequest("config_set_b64", encoded, null, function (result) {
 			var data = apiData(result, "配置保存失败");
 			if (!data.ok) {
@@ -4221,7 +5081,11 @@
 				showToast(errorText(data, "配置保存失败"), "error");
 				return;
 			}
-			showToast(data.reloaded ? "配置已保存，内核已热重载。" : "配置已保存。", "ok");
+			var savedText = data.reloaded ? "配置已保存，内核已热重载。" : "配置已保存。";
+			if (data.reloaded && hasCertTasks) {
+				savedText += "证书任务将在后台检查。";
+			}
+			showToast(savedText, "ok");
 			reloadConfigAfterSave(function (ok, reloadError) {
 				saveInFlight = false;
 				if (ok) {
@@ -4230,6 +5094,10 @@
 					renderAll();
 					if (data.reloaded) {
 						scheduleStatusRefresh(1000);
+					}
+					if (activeSettingsTab === "cert") {
+						refreshCertStatus(true, null);
+						scheduleCertStatusPolling();
 					}
 				} else {
 					configExists = true;
@@ -4838,6 +5706,397 @@
 		});
 	}
 
+	function createDefaultCertificateTask() {
+		return {
+			id: "",
+			name: "",
+			enabled: true,
+			auto_renew: true,
+			ca: caPresetList.length ? String(caPresetList[0].id || "") : "",
+			staging: false,
+			directory_url: "",
+			email: "",
+			eab_kid: "",
+			eab_hmac_key: "",
+			terms_of_service_agreed: false,
+			profile: "",
+			dns_entry_id: "",
+			domains: []
+		};
+	}
+
+	function renderCertCaOptions(selected) {
+		var $select = $("#certCa").empty();
+		var wanted = String(selected || "");
+		var found = false;
+		for (var i = 0; i < caPresetList.length; i++) {
+			var preset = caPresetList[i];
+			if (!isObject(preset) || !preset.id) {
+				continue;
+			}
+			var id = String(preset.id);
+			var title = String(preset.title || id);
+			if (preset.requires_eab === true) {
+				title += "（需要 EAB）";
+			}
+			$select.append($("<option></option>").val(id).text(title));
+			if (id === wanted) {
+				found = true;
+			}
+		}
+		if (wanted && !found) {
+			$select.append($("<option></option>").val(wanted).text(wanted + "（未知 CA）"));
+			found = true;
+		}
+		if (wanted) {
+			$select.val(wanted);
+		} else if (caPresetList.length) {
+			$select.val(String(caPresetList[0].id || ""));
+		}
+	}
+
+	function renderCertDnsEntryOptions(selectedId) {
+		var $select = $("#certDnsEntry").empty();
+		$select.append($("<option></option>").val("").text("请选择 DNS 凭据条目"));
+		var selected = selectedId ? String(selectedId) : "";
+		var foundSelected = false;
+		if (config && config.dns instanceof Array) {
+			for (var i = 0; i < config.dns.length; i++) {
+				var entry = config.dns[i];
+				if (!isObject(entry) || !entry.id) {
+					continue;
+				}
+				var provider = String(entry.provider || "");
+				var eligible = txtProviderSet[provider] === true;
+				if (!eligible && String(entry.id) !== selected) {
+					continue;
+				}
+				var label = (entry.name ? String(entry.name) : "未命名条目") + " · " + providerDisplayName(provider);
+				if (entry.enabled === false) {
+					label += "（已暂停）";
+				}
+				if (!eligible) {
+					label += "（不支持 TXT）";
+				}
+				$select.append($("<option></option>").val(String(entry.id)).text(label));
+				if (String(entry.id) === selected) {
+					foundSelected = true;
+				}
+			}
+		}
+		if (selected && !foundSelected) {
+			$select.append($("<option></option>").val(selected).text("引用的条目不存在（" + selected + "）"));
+		}
+		$select.val(selected);
+	}
+
+	function updateCertCaFields() {
+		var ca = String($("#certCa").val() || "");
+		var preset = findCaPreset(ca);
+		var supportsStaging = !!(preset && preset.id !== "custom" && preset.staging_url);
+		$("#certStagingWrap").toggleClass("mc-hidden", !supportsStaging);
+		if (!supportsStaging) {
+			$("#certStaging").prop("checked", false);
+		}
+		var staged = supportsStaging && $("#certStaging").prop("checked") === true;
+		var defaultDir = "";
+		if (preset && preset.id !== "custom") {
+			defaultDir = staged && preset.staging_url ? String(preset.staging_url) : String(preset.production_url || "");
+		}
+		var placeholder = (preset && preset.id === "custom")
+			? "https://example.com/acme/directory"
+			: (defaultDir || "https://example.com/acme/directory");
+		$("#certDirectoryUrl").attr("placeholder", placeholder);
+		var configuredDir = trimStr($("#certDirectoryUrl").val());
+		if (!preset) {
+			$("#certDirectoryHint").text("请选择证书 CA。");
+		} else if (preset.id === "custom") {
+			$("#certDirectoryHint").text("自定义 CA 必须填写支持 DNS-01 的 ACME 目录地址（https://）。");
+		} else if (configuredDir) {
+			$("#certDirectoryHint").text("将使用上方自定义目录地址；留空时使用 " + defaultDir + "。");
+		} else {
+			$("#certDirectoryHint").text("内置目录：" + defaultDir);
+		}
+		if (preset && preset.warning) {
+			$("#certCaWarning").removeClass("mc-hidden").text(String(preset.warning));
+		} else {
+			$("#certCaWarning").addClass("mc-hidden").text("");
+		}
+		if (preset && preset.requires_eab) {
+			$("#certEabHint").text("该 CA 注册新账户时通常需要 EAB 凭据；若此 CA 的账户已在本插件中创建，可留空。");
+		} else if (preset && preset.id === "custom") {
+			$("#certEabHint").text("如所选 ACME 目录要求外部账户绑定（EAB），请填写；否则可留空。");
+		} else {
+			$("#certEabHint").text("仅在所选 CA 要求 EAB 时填写；KID 与 HMAC 密钥必须同时填写。");
+		}
+	}
+
+	function updateCertDnsEntryHint() {
+		var entry = findDnsEntryById($("#certDnsEntry").val());
+		var $hint = $("#certDnsEntryHint");
+		if (!entry) {
+			if (trimStr($("#certDnsEntry").val())) {
+				$hint.text("当前引用的 DNS 条目不存在，请重新选择。");
+			} else {
+				$hint.text("证书任务需要使用“DNS 解析”页中的服务商凭据写入 TXT 记录。");
+			}
+			return;
+		}
+		var provider = String(entry.provider || "");
+		var providerTitle = providerDisplayName(provider);
+		if (txtProviders.length > 0 && !txtProviderSet[provider]) {
+			$hint.text("该条目的服务商 " + providerTitle + " 不支持 TXT 验证，请改选其它条目。");
+			return;
+		}
+		var text = "将使用条目“" + (entry.name ? String(entry.name) : "未命名条目") + "”的 " + providerTitle + " 凭据。";
+		if (entry.enabled === false) {
+			text += "该条目在“DNS 解析”页已暂停，但仍可用于证书 TXT 验证。";
+		}
+		if (provider === "namecheap") {
+			var namecheapReady = credentialText(entry, "api_user") &&
+				credentialText(entry, "api_key") &&
+				credentialText(entry, "user_name") &&
+				credentialText(entry, "client_ip") &&
+				(credentialText(entry, "zone") || (credentialText(entry, "sld") && credentialText(entry, "tld")));
+			if (!namecheapReady) {
+				text += " 该条目缺少 Namecheap API 凭据，请先在“DNS 解析”页补全。";
+			}
+		} else if (provider === "dynadot") {
+			if (!credentialText(entry, "api_key") || !credentialText(entry, "zone")) {
+				text += " 该条目缺少 Dynadot 旧版 Domain API Key 或根域名，请先在“DNS 解析”页补全。";
+			}
+		}
+		$hint.text(text);
+	}
+
+	function certFormSnapshot() {
+		return JSON.stringify({
+			enabled: $("#certEnabled").prop("checked") === true,
+			auto_renew: $("#certAutoRenew").prop("checked") === true,
+			name: String($("#certName").val() || ""),
+			ca: String($("#certCa").val() || ""),
+			staging: $("#certStaging").prop("checked") === true,
+			directory_url: String($("#certDirectoryUrl").val() || ""),
+			email: String($("#certEmail").val() || ""),
+			profile: String($("#certProfile").val() || ""),
+			eab_kid: String($("#certEabKid").val() || ""),
+			eab_hmac_key: String($("#certEabHmac").val() || ""),
+			domains: String($("#certDomains").val() || ""),
+			dns_entry_id: String($("#certDnsEntry").val() || ""),
+			terms: $("#certTerms").prop("checked") === true
+		});
+	}
+
+	function openCertModal(index) {
+		if (!configLoaded || !config) {
+			showToast("配置尚未加载，暂时无法编辑证书任务。", "error");
+			return;
+		}
+		if (!providersLoaded || !certificateMetaReady()) {
+			showToast("证书 CA 元数据尚未加载，请确认后端版本后刷新页面重试。", "error");
+			return;
+		}
+		if (saveInFlight || applyInFlight) {
+			return;
+		}
+		var isEdit = typeof index === "number" && index >= 0;
+		var task;
+		if (isEdit) {
+			if (!(config.certificates instanceof Array) || index >= config.certificates.length) {
+				showToast("证书任务不存在，请刷新页面后重试。", "error");
+				return;
+			}
+			task = normalizeCertificateTask(cloneValue(config.certificates[index]));
+		} else {
+			if (!eligibleCertificateDnsEntries().length) {
+				showToast("请先在“DNS 解析”中添加一个支持 TXT 验证的 DNS 条目。", "warn", 5000);
+				return;
+			}
+			task = createDefaultCertificateTask();
+		}
+		certEditState = {
+			index: isEdit ? index : -1,
+			task: task,
+			baseline: ""
+		};
+		$("#certTitle").text(isEdit ? "编辑证书任务" : "添加证书任务");
+		$("#certEnabled").prop("checked", task.enabled !== false);
+		$("#certAutoRenew").prop("checked", task.auto_renew !== false);
+		$("#certName").val(task.name || "");
+		renderCertCaOptions(task.ca);
+		$("#certStaging").prop("checked", task.staging === true);
+		$("#certDirectoryUrl").val(task.directory_url || "");
+		$("#certEmail").val(task.email || "");
+		$("#certProfile").val(task.profile || "");
+		$("#certEabKid").val(task.eab_kid || "");
+		$("#certEabHmac").val(task.eab_hmac_key || "");
+		$("#certDomains").val((task.domains instanceof Array ? task.domains : []).join("\n"));
+		renderCertDnsEntryOptions(task.dns_entry_id);
+		$("#certTerms").prop("checked", task.terms_of_service_agreed === true);
+		updateCertCaFields();
+		updateCertDnsEntryHint();
+		$("#certMask").removeClass("mc-hidden").attr("aria-hidden", "false");
+		$("#certMask .ds-modal-scroll").scrollTop(0);
+		certEditState.baseline = certFormSnapshot();
+		setTimeout(function () {
+			$("#certName").focus();
+		}, 50);
+	}
+
+	function closeCertModalNow() {
+		$("#certMask").addClass("mc-hidden").attr("aria-hidden", "true");
+		certEditState = null;
+	}
+
+	function requestCloseCertModal() {
+		if (!certEditState) {
+			closeCertModalNow();
+			return;
+		}
+		if (certEditState.baseline && certFormSnapshot() !== certEditState.baseline) {
+			askConfirm("放弃当前证书任务编辑？", function () {
+				if (certEditState) {
+					closeCertModalNow();
+				}
+			}, null, {
+				title: "放弃编辑",
+				okText: "放弃修改",
+				cancelText: "继续编辑",
+				kind: "warn"
+			});
+			return;
+		}
+		closeCertModalNow();
+	}
+
+	function readCertTaskFromForm() {
+		var task = certEditState && certEditState.task
+			? cloneValue(certEditState.task)
+			: createDefaultCertificateTask();
+		var preset = findCaPreset($("#certCa").val());
+		task.name = trimStr($("#certName").val());
+		task.enabled = $("#certEnabled").prop("checked") === true;
+		task.auto_renew = $("#certAutoRenew").prop("checked") === true;
+		task.ca = String($("#certCa").val() || "");
+		task.staging = !!(preset && preset.id !== "custom" && preset.staging_url && $("#certStaging").prop("checked") === true);
+		task.directory_url = trimStr($("#certDirectoryUrl").val());
+		task.email = trimStr($("#certEmail").val());
+		task.profile = trimStr($("#certProfile").val());
+		task.eab_kid = trimStr($("#certEabKid").val());
+		task.eab_hmac_key = trimStr($("#certEabHmac").val());
+		task.dns_entry_id = String($("#certDnsEntry").val() || "");
+		task.domains = parseDomainsText($("#certDomains").val());
+		task.terms_of_service_agreed = $("#certTerms").prop("checked") === true;
+		return task;
+	}
+
+	function confirmCert() {
+		if (!certEditState) {
+			return;
+		}
+		var task = readCertTaskFromForm();
+		var labelIndex = certEditState.index >= 0
+			? certEditState.index
+			: (config.certificates instanceof Array ? config.certificates.length : 0);
+		var err = validateCertificateTaskForSave(task, labelIndex, config);
+		if (err) {
+			showToast(err, "error", 7000);
+			return;
+		}
+		var wasEdit = certEditState.index >= 0;
+		if (!(config.certificates instanceof Array)) {
+			config.certificates = [];
+		}
+		if (wasEdit) {
+			config.certificates[certEditState.index] = task;
+		} else {
+			config.certificates.push(task);
+		}
+		closeCertModalNow();
+		dirty = true;
+		renderCertList();
+		updateDirtyUI();
+		showToast(wasEdit
+			? "证书任务已更新，请点击“保存配置”提交。"
+			: "已添加证书任务，请点击“保存配置”提交。", "info", 3500);
+	}
+
+	function deleteCertTask(index) {
+		if (!configLoaded || !config || !(config.certificates instanceof Array)) {
+			return;
+		}
+		if (index < 0 || index >= config.certificates.length) {
+			return;
+		}
+		var task = config.certificates[index];
+		var name = certificateTaskDisplayName(task, index);
+		askConfirm("确定删除证书任务“" + name + "”吗？删除后还需要点击“保存配置”才会生效。已生成的证书文件与已注册的 ACME 账户不会自动删除，其他服务仍可继续使用这些文件。", function () {
+			if (!configLoaded || !config || !(config.certificates instanceof Array) ||
+				index < 0 || index >= config.certificates.length) {
+				return;
+			}
+			config.certificates.splice(index, 1);
+			dirty = true;
+			renderCertList();
+			updateDirtyUI();
+			showToast("已删除证书任务，请点击“保存配置”提交。", "info", 3500);
+		}, null, {
+			title: "删除证书任务",
+			okText: "删除",
+			kind: "warn"
+		});
+	}
+
+	function requestCertificateTask(index) {
+		if (!configLoaded || !config || !(config.certificates instanceof Array)) {
+			return;
+		}
+		var task = config.certificates[index];
+		if (!task) {
+			return;
+		}
+		if (dirty) {
+			showToast("请先点击“保存配置”，再申请或续期证书。", "warn");
+			return;
+		}
+		if (!task.enabled) {
+			showToast("该证书任务已停用，请先启用并保存配置。", "warn");
+			return;
+		}
+		if (!task.id) {
+			showToast("请先保存配置，再申请证书。", "warn");
+			return;
+		}
+		if (!certificateServiceReady()) {
+			showToast("请先启用并启动 DDNSync 服务。", "warn");
+			return;
+		}
+		var status = certificateStatusEntry(task.id);
+		if (status && status.state === "issuing") {
+			showToast("证书正在申请中，请稍候。", "info");
+			return;
+		}
+		var nowMs = Date.now();
+		if (certRequestInFlight[task.id] && (nowMs - certRequestInFlight[task.id]) < 8000) {
+			return;
+		}
+		certRequestInFlight[task.id] = nowMs;
+		updateDirtyUI();
+		apiRequest("cert_request", task.id, null, function (result) {
+			var data = apiData(result, "证书申请请求失败");
+			if (data.ok && data.accepted) {
+				showToast("已提交证书申请请求，内核将尽快处理。", "ok", 4500);
+				refreshCertStatus(true, null);
+				scheduleCertStatusPolling();
+				updateDirtyUI();
+			} else {
+				delete certRequestInFlight[task.id];
+				updateDirtyUI();
+				showToast(errorText(data, "证书申请请求失败"), "error");
+			}
+		});
+	}
+
 	function isLogOpen() {
 		return !$("#logMask").hasClass("mc-hidden");
 	}
@@ -5144,6 +6403,57 @@
 		$("#btnAddDns").on("click", function () {
 			openEntryModal(-1);
 		});
+		$("#btnAddCert").on("click", function () {
+			openCertModal(-1);
+		});
+		$("#btnCertRefresh").on("click", function () {
+			refreshCertStatus(false, null);
+		});
+		$("#certList").on("click", "[data-cert-request]", function () {
+			if ($(this).prop("disabled")) {
+				return;
+			}
+			var index = parseInt($(this).attr("data-cert-request"), 10);
+			if (!isNaN(index)) {
+				requestCertificateTask(index);
+			}
+		});
+		$("#certList").on("click", "[data-cert-edit]", function () {
+			if ($(this).prop("disabled")) {
+				return;
+			}
+			var index = parseInt($(this).attr("data-cert-edit"), 10);
+			if (!isNaN(index)) {
+				openCertModal(index);
+			}
+		});
+		$("#certList").on("click", "[data-cert-delete]", function () {
+			if ($(this).prop("disabled")) {
+				return;
+			}
+			var index = parseInt($(this).attr("data-cert-delete"), 10);
+			if (!isNaN(index)) {
+				deleteCertTask(index);
+			}
+		});
+		$("#certList").on("change", "[data-cert-toggle]", function () {
+			if ($(this).prop("disabled")) {
+				return;
+			}
+			if (!configLoaded || !config || !(config.certificates instanceof Array)) {
+				return;
+			}
+			var index = parseInt($(this).attr("data-cert-toggle"), 10);
+			if (isNaN(index) || index < 0 || index >= config.certificates.length) {
+				return;
+			}
+			var enabled = $(this).prop("checked") === true;
+			config.certificates[index].enabled = enabled;
+			dirty = true;
+			renderCertList();
+			updateDirtyUI();
+			showToast(enabled ? "证书任务已启用，请点击“保存配置”提交。" : "证书任务已暂停，请点击“保存配置”提交。", "info", 3000);
+		});
 		$("#btnWebhookTest").on("click", testWebhook);
 		$("#dnsList").on("click", "[data-entry-edit]", function () {
 			if ($(this).prop("disabled")) {
@@ -5195,6 +6505,22 @@
 				requestCloseEntryModal();
 			}
 		});
+		$("#certCloseTop, #certCancel").on("click", requestCloseCertModal);
+		$("#certConfirm").on("click", confirmCert);
+		$("#certMask").on("click", function (e) {
+			if (e.target === this) {
+				requestCloseCertModal();
+			}
+		});
+		$("#certCa").on("change", function () {
+			if (certEditState) {
+				$("#certTerms").prop("checked", false);
+			}
+			updateCertCaFields();
+		});
+		$("#certStaging").on("change", updateCertCaFields);
+		$("#certDnsEntry").on("change", updateCertDnsEntryHint);
+		$("#certDirectoryUrl").on("input", updateCertCaFields);
 		$("#editProvider").on("change", onProviderChange);
 		$("#editV4Get").on("change", function () {
 			refreshFamilyFields("V4");

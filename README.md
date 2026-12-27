@@ -3,7 +3,7 @@
 KoolCenter 软件中心的 **DDNSync** 插件。它把独立的 Zig 动态域名解析内核封装成可在路由器 Web 界面里安装、配置、启停和查看日志的插件。
 
 - 后端源码仓库：[ddnsync](https://github.com/2TimesMeta/ddnsync)（与插件分开维护）
-- 当前版本：`0.3.0`（P2）
+- 当前版本：`0.4.0`
 - 当前已接入的服务商（共 22 家）：Cloudflare、阿里云 DNS、腾讯云 DNSPod、DNSPod Token（传统 API）、华为云 DNS、百度智能云 BCD、deSEC、Porkbun、NameSilo、GoDaddy、IBM NS1 Connect、Dynadot、雨云、Eranet、Namecheap、DNSLA、Gcore DNS、腾讯云 EdgeOne、时代互联（Now.cn）、阿里云 ESA、Tnet.hk、自定义 Callback
 - 许可证：MIT
 
@@ -11,11 +11,12 @@ KoolCenter 软件中心的 **DDNSync** 插件。它把独立的 Zig 动态域名
 
 - 自动获取公网 IPv4 / IPv6：支持网卡、HTTP(S) URL、命令输出三种方式；网卡 IPv6 会跳过未就绪、已弃用与链路本地地址，并优先列出全局单播地址。
 - 多服务商解析：覆盖上述 22 家服务商；多数服务商支持自动探测所属域名，也可以填写可选的主域名。Eranet、时代互联、Tnet.hk、Dynadot 与 Namecheap 等需要填写根域名。
+- 免费通配符证书：通过 DNS-01 自动申请与续期证书，支持 Let's Encrypt、Google Trust Services（EAB）、ZeroSSL（兼容）和自定义 ACME 目录；支持通配符域名。证书只输出到独立文件，不修改路由器管理 HTTPS。Namecheap 与 Dynadot 的 TXT 模式使用各自 API 凭据。
 - 页面依据后端 `providers` 元数据动态渲染凭据字段、必填标记、TTL 范围与 IPv6 能力；Namecheap 会禁用 IPv6 和 TTL 输入。
 - 自定义 Callback：按 IP 变化调用任意 HTTP 接口，支持 GET/POST、请求体、请求头及占位符；与全局 Webhook 的职责不同。
 - 在一个界面中维护多个 DNS 条目，每个条目可同时配置 IPv4 与 IPv6 域名，并可单独启用或暂停；暂停后保留配置，但跳过检测、同步与通知。
 - 基础设置支持 HTTP 请求超时（1–120 秒）与读取请求重试次数（0–5 次），以及内核日志级别、单文件上限和轮转保留份数。
-- 设置页面拆分为基础设置、DNS 解析、Webhook 三个独立标签页，支持方向键与 Home/End 切换；切换标签页保留未保存内容，保存校验失败时自动定位到出错的标签页。
+- 设置页面拆分为基础设置、DNS 解析、证书、Webhook 四个独立标签页，支持方向键与 Home/End 切换；切换标签页保留未保存内容，保存校验失败时自动定位到出错的标签页。
 - 配置热重载：保存后通知正在运行的内核重新加载，无需手动重启；未运行时在下次启用后使用已保存配置。
 - Webhook 通知：支持占位符（URL 中的占位符值会自动进行百分号编码）、自定义请求头、自动或显式 GET / POST、连续失败阈值、成功/失败事件开关与发送重试；页面可在保存前测试当前 Webhook，并显示 HTTP 状态与耗时。
 - 一键启停与立即更新；立即更新会把请求和本轮完成写入插件日志与内核日志；实时显示内核运行状态、PID、条目状态与最近检查时间。
@@ -25,14 +26,17 @@ KoolCenter 软件中心的 **DDNSync** 插件。它把独立的 Zig 动态域名
 - 浏览器标签页图标使用软件中心同款 favicon；页面头部不重复显示插件图标。
 - 顶部状态圆点与更新、失败、暂停等状态标签采用绿色正常、黄色警告、红色错误的语义色；状态胶囊文字保持中性色，浅色和深色界面均有独立配色。
 - 主信息栏使用纯内联 SVG 与 CSS 关键帧绘制 DDNS 双栈网络背景动画，包含中央路由同步中枢、双栈链路、DNS 地球、同步环、扫描光与双色数据流；动画随服务运行状态启停，并遵循系统“减少动态效果”设置，不使用任何位图。
-- 基础设置、DNS 解析、Webhook、进程守护以及 DNS 条目编辑弹窗的说明文字收拢为带圈问号按钮，点击后显示随当前皮肤切换的提示浮窗，支持再次点击、点击外部或 Esc 关闭；保存按钮不显示说明浮窗，移除重复的保存与热重载提示及页面底部运行位置、配置路径和管理端口提示。
+- 基础设置、DNS 解析、证书、Webhook、进程守护以及 DNS 条目与证书任务编辑弹窗的说明文字收拢为带圈问号按钮，点击后显示随当前皮肤切换的提示浮窗，支持再次点击、点击外部或 Esc 关闭；保存按钮不显示说明浮窗，移除重复的保存与热重载提示及页面底部运行位置、配置路径和管理端口提示。
 
 ## 当前限制
 
 - 百度智能云目前只接入域名服务 BCD，不含公网智能云解析 DNS。
-- Namecheap 仅支持 IPv4 `A` 记录且不支持 TTL；Dynadot 与 Namecheap 的原生动态 DNS 接口没有记录读取能力，每次触发都会写入。
+- Namecheap 的 DDNS 模式仅支持 IPv4 `A` 记录且不支持 TTL；Dynadot 与 Namecheap 的原生动态 DNS 接口没有记录读取能力，每次触发都会写入。证书 TXT 管理使用 Namecheap / Dynadot 的 API 模式，凭据与动态 DNS 不同。
 - 部分服务商的接口有额外限制：Eranet／时代互联／Tnet.hk 的 API Key 按域名授权且没有域名枚举；Gcore 拒绝覆盖带高级配置的 RRset；EdgeOne 只支持 NS 接入站点；阿里云 ESA 不支持 CNAME 接入站点并将 A/AAAA 合并保存；雨云要求使用默认 NS。
-- 后端版本 `0.3.0` 尚未实现跳过证书校验、绑定指定 HTTP 出口网卡、自定义 IPv6 提取正则和 HTTP 代理。
+- 后端版本 `0.4.0` 尚未实现跳过证书校验、绑定指定 HTTP 出口网卡、自定义 IPv6 提取正则和 HTTP 代理。
+- 证书功能只使用 DNS-01；未实现 ARI，续期按叶证书有效期约三分之一（最多 30 天）计算；DNS 传播采用固定 60 秒等待，不支持按服务商或任务调整。
+- 证书只输出到 `/koolshare/configs/ddnsync/certificates/<task-id>/`，不自动部署到路由器管理 HTTPS 或其它服务；页面不提供私钥下载、ACME 账户删除、删除任务时清理证书文件或自定义输出目录。
+- 公共 CA 的 CAA、DNS 可达性、EAB 资格、免费套餐配额和旧账户限制需由用户自行处理。Namecheap API 需要固定 IP 白名单与 BasicDNS；Dynadot 旧 API 已计划退役。删除证书任务不会删除已生成证书文件或 ACME 账户。
 - HTTP 超时与自动重试为全局设置；自动重试只作用于 GET / HEAD，写在 POST / PUT / PATCH 的请求不会自动重试；Callback 与 Webhook 不参与通用自动重试，Webhook 另有独立的重试设置。
 - 日志轮转在守护进程下一次写入时触发，日志弹窗只显示当前日志文件；插件在启停/重载前会清空当前日志及轮转备份。
 - 内核、安装、配置和启停/进程守护链路已在 TX-AX6000（MTK 平台，aarch64）上实机验证；`0.3.0` 安装包已在该机通过本地 mock 完成 22 家服务商 IPv4 与启用的 IPv6 端到端验证，验证使用独立 mock 环境，不覆盖目标机现有生产配置。页面使用路由器同版本 CSS/JS 与本地模拟 `_api` 完成了交互测试。其他平台由 `.valid` 声明并包含对应架构的二进制，但尚未逐一实机验证。
@@ -41,6 +45,8 @@ KoolCenter 软件中心的 **DDNSync** 插件。它把独立的 Zig 动态域名
 - 主信息栏 DDNS 双栈 SVG 动画已通过页面 Playwright 验证：SVG 节点、渐变色与关键帧动画存在，深浅主题预览正常，`prefers-reduced-motion` 下停止关键帧，动画层不包含静态文字、图片元素、位图引用或 data URI；服务停止/重启时动画随运行状态联动。页面已部署到 TX-AX6000，目标机页面哈希与通过回归的本地页面一致，插件保持启用、守护和单实例运行，现有配置校验和未变。
 - 设置项问号提示已通过页面 Playwright 验证：问号按钮与隐藏说明源一一对应，点击展开、再次点击、点击外部与 Esc 关闭正常，浮窗定位不超出视口，深色/浅色皮肤配色与主题变量一致，进程守护问号不会误触开关；运行、暂停与错误状态以及完整交互回归仍通过。页面已部署到 TX-AX6000，目标机页面哈希与通过回归的本地页面一致，现有配置校验和未变。
 - DNS 解析与 Webhook 面板说明、DNS 条目编辑弹窗字段说明已通过页面 Playwright 验证：静态与动态生成的问号按钮均可展开对应说明，动态 TTL 文本和凭据帮助随服务商切换更新；不支持 IPv6 等能力警告继续直接显示。页面已部署到 TX-AX6000，目标机页面哈希与通过回归的本地页面一致，现有配置校验和未变。
+- 证书标签页通过页面 Playwright 回归：覆盖空状态、CA 预设与 ZeroSSL 警告、表单校验、保存和后端 ID 分配、有效期与证书文件路径、编辑、异步申请请求和删除确认；原有 DNS、Webhook、服务启停与主题回归仍通过。`0.4.0` 内核、页面与脚本已部署到 TX-AX6000，perp 守护单实例运行，旧日志保留，版本元数据更新为 0.4.0；目标机 `providers` 返回 4 个 CA 预设与 21 个 TXT 服务商，`cert status` 为空，未知任务请求返回明确错误。现有配置校验和未变；未在目标机创建证书任务或向公共 CA 发起签发。
+- 证书签发目前仅使用本地 Pebble 与 mock TXT 服务完成完整流程验证，尚未使用真实云账号与公共 CA 执行线上签发；真实 DNS 传播、CAA、配额、EAB 领取和白名单行为需以实际环境为准。
 - 22 家服务商的凭据字段与签名/请求实现、记录创建/更新和 TTL 处理已通过本地 mock 或单元测试验证；支持读取的服务商还验证了地址无变化跳过，Dynadot、Namecheap 与 Callback 则按设计每次触发都会执行写入/回调。尚未使用真实云账号/密钥逐一执行线上写入，套餐差异、权限、白名单和限流需以真实服务商返回为准。
 - 插件界面和配置模型只支持配置版本 `1`。
 
@@ -73,7 +79,7 @@ tar -czf ddnsync.tar.gz ddnsync
 5. 创建 `S99ddnsync.sh` / `N99ddnsync.sh` 开机自启软链；
 6. 写入 dbus 元数据。升级时保留原有的启用状态、守护设置和配置，并在原本启用的情况下自动重新启动。
 
-> 离线安装不会修改 `config.json.js` 中的 `md5`。本项目当前没有发布在线索引包；`config.json.js` 的 `md5` 仍是占位符 `xxx`，需要走在线软件中心/Releases 发布时再按发布流程生成。
+> `ddnsync.tar.gz` 是离线安装包；安装过程不会改动仓库元数据。发布时同步更新 `config.json.js` 的 `version`、`build_date`、`md5` 以及仓库根目录 `version`（首行版本号、第二行离线包 MD5）。
 
 卸载可在软件中心操作，或执行：
 
@@ -99,10 +105,10 @@ sh /koolshare/scripts/uninstall_ddnsync.sh
    - **NameSilo**：API Key（仅主账号；如启用 IP 白名单需加入出口地址）。
    - **GoDaddy**：Personal Access Token，或经典 API Key + Secret（`sso-key`）；仅支持 GoDaddy 管理的 active 域名。
    - **IBM NS1 Connect**：API Key；需具有目标 Zone 的读写权限。
-   - **Dynadot**：根域名 + 动态 DNS 密码；需先在 Dynadot DNS 中启用 Dynamic DNS。
+   - **Dynadot**：DDNS 模式为根域名 + 动态 DNS 密码，需先在 Dynadot DNS 中启用 Dynamic DNS；证书 TXT 模式另需旧版 Domain API Key（与动态 DNS 密码不同）。
    - **雨云**：API Key／Personal Access Token；需要域名与 DNS 读写权限，域名须使用雨云默认 NS。
    - **Eranet**：域名级 `AccessInstanceID` + `AccessKeySecret` + 根域名；需先开通域名管理接口。
-   - **Namecheap**：根域名 + Advanced DNS 中生成的动态 DNS 密码；仅 IPv4 A，TTL 保持 0。
+   - **Namecheap**：DDNS 模式为根域名 + Advanced DNS 中生成的动态 DNS 密码，仅 IPv4 A 且 TTL 保持 0；证书 TXT 模式另需 API 用户名、API Key、账号用户名、白名单 IPv4 与根域名（或 SLD/TLD），并要求 BasicDNS。
    - **DNSLA**：`APIID` + API 密钥；需要开通 API 权限，建议设置 IP 白名单。
    - **Gcore DNS**：API Token（Managed DNS 写入权限）。
    - **腾讯云 EdgeOne**：`SecretId` + `SecretKey`；可选临时 Token，仅支持 full（NS 接入）站点。
@@ -110,8 +116,8 @@ sh /koolshare/scripts/uninstall_ddnsync.sh
    - **阿里云 ESA**：`AccessKey ID` + `AccessKey Secret`；可选 STS Token 与自定义接入点，需要 ESA DNS 权限。
    - **Tnet.hk**：域名级 `AccessInstanceID` + `AccessKeySecret` + 根域名。
    - **自定义 Callback**：回调 URL；可选 HTTP 方法、请求体和 JSON 请求头。
-2. 在页面中点击 **添加条目**，选择服务商。页面会根据后端元数据自动显示对应凭据字段、必填标记和帮助；TTL 提示也会随服务商切换。
-3. 填入该条目代理的域名；同一个条目可以同时维护 IPv4 与 IPv6 域名。多数服务商的所属主域名默认自动探测；账户同时管理父/子域名时，建议在“主域名（可选）”中明确填写。Eranet、时代互联、Tnet.hk、Dynadot 与 Namecheap 必须手动填写根域名；Callback 没有根域名概念，但每个启用的协议族仍需至少一个域名。
+2. 在页面中点击 **添加条目**，选择服务商。页面会根据后端元数据自动显示对应凭据字段与帮助；TTL 提示也会随服务商切换。
+3. 填入该条目代理的域名；同一个条目可以同时维护 IPv4 与 IPv6 域名。多数服务商的所属主域名默认自动探测；账户同时管理父/子域名时，建议在“主域名（可选）”中明确填写。Eranet、时代互联、Tnet.hk 与 Dynadot 必须手动填写根域名；Namecheap 需要填写根域名，或同时填写 SLD/TLD；Callback 没有根域名概念，但每个启用的协议族仍需至少一个域名。
 4. 选择获取 IP 的方式：
    - 网卡：从指定网卡读取公网地址；
    - URL：请求一个返回公网 IP 的地址；
@@ -170,6 +176,20 @@ sh /koolshare/scripts/uninstall_ddnsync.sh
 - **通知事件**：可分别关闭“更新成功时发送”和“连续失败达到阈值时发送”，关闭后仍会维护失败计数。
 - **发送重试**：默认不重试，范围 0–5 次；重试间隔默认 2 秒，范围 0–60 秒。仅连接错误、超时或 HTTP 408 / 425 / 429 / 5xx 会重试。
 
+### 6. 证书任务
+
+“证书”标签页用于为其它域名和服务申请证书。它只输出证书文件，不修改路由器管理 HTTPS，也不会替换系统已有的 Let's Encrypt 证书。
+
+1. 先在 **DNS 解析** 中准备好可管理目标域名 TXT 记录的服务商条目。除 Callback 外的 21 家服务商都支持证书 TXT；Namecheap 与 Dynadot 需要在该条目中额外填写证书用 API 凭据。
+2. 切到 **证书** 标签页，点击 **添加证书任务**。选择 CA（Let's Encrypt、Google Trust Services、ZeroSSL 兼容或自定义目录）；首次使用 Google Trust Services / ZeroSSL 时填写 EAB KID 与 HMAC 密钥；选择是否使用测试环境。国内访问受限或需要私有 ACME 服务时可选择自定义目录并填写必须以 `https://` 开头的目录地址。
+3. 填写一个或多个域名（每行一个，可同时填写根域与 `*.example.com` 通配符），选择 DNS 凭据条目，并勾选同意 CA 服务条款。点击 **确定** 后还需要点击页面底部的 **保存配置** 才会生效。
+4. 保存后，服务运行时后台证书 worker 会自动处理缺失证书和到期证书：首次自动检查在守护进程启动约 30 秒后进行，之后每小时一次；证书到期前约三分之一有效期（最多 30 天）进入续期窗口，失败后 6 小时内不自动重试。关闭“自动续期”后仍可手动处理。
+5. 任务卡片显示当前状态（有效 / 申请中 / 失败 / 未申请 / 已停用）、证书有效期、上次签发时间、DNS 凭据、Profile 与输出路径。点击 **刷新状态** 可立即重读状态；“立即申请/续期”会向后台排队一次强制签发，要求配置已保存、任务已启用且服务正在运行。
+6. 证书输出到 `/koolshare/configs/ddnsync/certificates/<task-id>/`，包括 `fullchain.pem`、`privkey.pem`、`cert.pem`、`chain.pem` 与 `meta.json`。私钥文件权限为 `0600`，其它服务如需读取请使用具有权限的运行用户，或自行复制并调整权限。ACME 账户文件位于 `/koolshare/configs/ddnsync/acme/accounts/`；任务状态位于 `/koolshare/configs/ddnsync/acme/status.json`。
+7. 删除证书任务只停止自动处理，不会删除已生成的证书文件或已注册的 ACME 账户；已部署的服务可继续使用现有文件。
+
+证书任务支持并发配置多个 CA 与多个域名任务；同一 ACME 目录的任务共享一个账户，EAB 只在首次注册该账户时使用。手动申请请求通过 `/tmp/ddnsync_rt/cert_requests/` 交给后台 worker，状态可通过 **刷新状态** 或命令行 `ddnsync cert status` 查看。
+
 ## 路径
 
 | 路径 | 说明 |
@@ -179,7 +199,10 @@ sh /koolshare/scripts/uninstall_ddnsync.sh
 | `/koolshare/webs/Module_ddnsync.asp` | 软件中心页面 |
 | `/koolshare/res/icon-ddnsync.png` | 插件图标 |
 | `/koolshare/configs/ddnsync/config.json` | 内核配置（`0600`） |
+| `/koolshare/configs/ddnsync/acme/` | ACME 账户密钥/状态与证书任务状态（`0700` 目录） |
+| `/koolshare/configs/ddnsync/certificates/<task-id>/` | 每个证书任务的 `fullchain.pem`、`privkey.pem`、`cert.pem`、`chain.pem`、`meta.json` |
 | `/tmp/ddnsync_rt` | 运行时目录（状态文件、控制 socket、临时配置） |
+| `/tmp/ddnsync_rt/cert_requests/` | 页面/CLI 交给后台证书 worker 的手动申请请求（`0700` 目录） |
 | `/tmp/upload/ddnsync_log.txt` | 插件/内核日志 |
 | `/koolshare/perp/ddnsync` | 开启进程守护时由 perp 使用的目录 |
 
@@ -192,8 +215,8 @@ sh /koolshare/scripts/uninstall_ddnsync.sh
 ├── Changelog.txt
 ├── LICENSE
 ├── README.md
-├── build.py                 # 软件中心通用打包脚本（当前发布流程不依赖它）
-├── config.json.js           # 软件中心索引元数据（md5 仍为占位符）
+├── build.py                 # 软件中心通用打包脚本（当前离线发布流程手工打包，不依赖它）
+├── config.json.js           # 软件中心索引元数据（含版本、构建时间与离线包 MD5）
 ├── ddnsync/                 # 插件本体，安装时落到 /koolshare
 │   ├── .valid               # 平台白名单：hnd / mtk / qca / ipq32 / ipq64
 │   ├── bin64/ddnsync        # aarch64 静态二进制
@@ -228,14 +251,15 @@ POST /_api/   {"method":"ddnsync_config.sh","params":[<命令>, ...],"fields":{.
 GET  /_temp/ddnsync_log.txt                读取 /tmp/upload/ddnsync_log.txt
 ```
 
-`web_submit` 会使用 `fields` 写入 `ddnsync_enable` 与 `ddnsync_watchdog`；配置本身通过 `config_set_b64` 以 base64url 形式的 JSON 传递。Webhook 测试使用 `webhook_test`，参数为 base64url 编码的 Webhook 配置对象（`url`、`body`、`headers`、`method` 等）并附加 `timeout_secs` 作为本次测试超时；不会保存配置。
+`web_submit` 会使用 `fields` 写入 `ddnsync_enable` 与 `ddnsync_watchdog`；配置本身通过 `config_set_b64` 以 base64url 形式的 JSON 传递。Webhook 测试使用 `webhook_test`，参数为 base64url 编码的 Webhook 配置对象（`url`、`body`、`headers`、`method` 等）并附加 `timeout_secs` 作为本次测试超时；不会保存配置。证书状态通过 `cert_status` 读取，手动申请使用 `cert_request` 并以任务 ID 作为参数，写入 `/tmp/ddnsync_rt/cert_requests/` 后由后台 worker 处理。
 
-真实 KoolCenter 的 `_api` 会把脚本返回值直接拼进 `{"result":"..."}`，但不会转义其中的双引号。因此 `ddnsync_config.sh` 对 `providers`、`interfaces`、`config_get`、`core_status`、`config_set*`、`webhook_test`、`update_now`、`reload` 和 `clear_log` 的 JSON 响应使用 `B64JSON:` 前缀的 Base64 文本返回，页面解码后再解析；`version`、`status` 和 `web_submit` 仍返回纯文本或请求 ID。
+真实 KoolCenter 的 `_api` 会把脚本返回值直接拼进 `{"result":"..."}`，但不会转义其中的双引号。因此 `ddnsync_config.sh` 对 `providers`、`interfaces`、`config_get`、`core_status`、`config_set*`、`webhook_test`、`cert_status`、`cert_request`、`update_now`、`reload` 和 `clear_log` 的 JSON 响应使用 `B64JSON:` 前缀的 Base64 文本返回，页面解码后再解析；`version`、`status` 和 `web_submit` 仍返回纯文本或请求 ID。
 
 ## 安全说明
 
 - 配置文件和控制 socket 仅 root 可读写。
 - 页面展示密钥时始终使用掩码；请勿在不可信的设备上打开插件页面。
+- ACME 账户密钥与证书私钥保存在 `/koolshare/configs/ddnsync/acme/` 与 `certificates/` 下的 `0600` 文件中，不会通过页面或 `config get` 返回；页面只显示证书文件路径。
 - Webhook 的请求头会以明文保存在配置文件中，请注意文件与备份的访问权限。
 - 各服务商的 API 凭据建议使用最小权限的令牌或子账号；阿里云、腾讯云、华为云优先使用 RAM/CAM/IAM 用户，而不是主账号密钥。
 

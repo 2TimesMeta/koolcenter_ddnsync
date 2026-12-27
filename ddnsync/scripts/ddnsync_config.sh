@@ -249,6 +249,14 @@ web_main(){
 			local out=$("${BIN}" config get --config "${CONF_FILE}" 2>/dev/null)
 			http_response_json "$(json_from "${out}" '配置读取失败')"
 			;;
+		cert_status)
+			local out=$("${BIN}" cert status --config "${CONF_FILE}" 2>/dev/null)
+			http_response_json "$(json_from "${out}" '证书状态读取失败')"
+			;;
+		cert_request)
+			local out=$("${BIN}" cert request --config "${CONF_FILE}" --id "${arg}" --runtime-dir "${RT_DIR}" 2>/dev/null)
+			http_response_json "$(json_from "${out}" '证书申请请求失败')"
+			;;
 			config_set)
 				umask 077
 				mkdir -p "${RT_DIR}"
@@ -339,7 +347,7 @@ case $1 in
 esac
 
 case $2 in
-	web_submit|status|version|core_status|providers|interfaces|config_get|config_set|config_set_b64|webhook_test|update_now|reload|clear_log)
+	web_submit|status|version|core_status|providers|interfaces|config_get|config_set|config_set_b64|webhook_test|update_now|reload|clear_log|cert_status|cert_request)
 		web_main "$@"
 		;;
 esac
