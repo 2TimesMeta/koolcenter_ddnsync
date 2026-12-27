@@ -2513,8 +2513,8 @@
 						</div>
 						<select id="certCa" class="mc-select"></select>
 						<div id="tipCertCa" class="ds-tip-source" hidden>
-							<p>Let's Encrypt 无需 EAB，是默认推荐；Google Trust Services 需要 GCP 项目的 EAB 凭据；ZeroSSL 当前仍可签发免费通配符证书，但免费计划已宣布自 2027-01-01 起不再包含通配符。</p>
-							<p>选择“自定义 ACME 目录”时，请填写支持 DNS-01 的 ACME 目录地址。</p>
+							<p>Let's Encrypt 无需 EAB，是默认推荐；Google Trust Services 需要 GCP 项目的 EAB 凭据；LiteSSL（亚数 TrustAsia）免费支持通配符与多域名，需要在 LiteSSL 控制台生成 EAB，单张证书最多 25 个域名。</p>
+							<p>选择“自定义 ACME 目录”时，请填写支持 DNS-01 的 ACME 目录地址；使用 LiteSSL 的非生产目录时也应选择自定义并填写控制台给出的地址。</p>
 						</div>
 					</div>
 					<div id="certStagingWrap" class="ds-field ds-field-span2 mc-hidden">
@@ -2560,9 +2560,9 @@
 						<input type="text" id="certEabKid" class="mc-input" maxlength="512" placeholder="外部账户 KID" autocomplete="off" spellcheck="false" />
 						<div id="certEabHint" class="ds-hint"></div>
 						<div id="tipCertEab" class="ds-tip-source" hidden>
-							<p>Google Trust Services 与 ZeroSSL 注册账户时需要外部账户绑定（EAB）。KID 和 HMAC 密钥需同时填写。</p>
-							<p>Google Trust Services 的 EAB 凭据在启用 Google Cloud Public CA API 后创建，新生成的一次性 EAB 凭据通常需要在 7 天内使用；ZeroSSL 可在账户面板获取 EAB 凭据。</p>
-							<p>已保存的 HMAC 密钥只以 ******** 返回；保持 ******** 不变即可沿用，清空并保存会删除已保存的密钥。</p>
+							<p>Google Trust Services 与 LiteSSL 注册账户时需要外部账户绑定（EAB）。KID 和 HMAC 密钥需同时填写。</p>
+							<p>Google Trust Services 的 EAB 凭据在启用 Google Cloud Public CA API 后创建，新生成的一次性 EAB 凭据通常需要在 7 天内使用；LiteSSL 可在控制台的 ACME 账户页生成 EAB，HMAC 只显示一次。</p>
+							<p>LiteSSL 控制台可设置用户级 IP 白名单；启用时需允许路由器的出口 IP，留空表示不限制。已保存的 HMAC 密钥只以 ******** 返回；保持 ******** 不变即可沿用，清空并保存会删除已保存的密钥。</p>
 						</div>
 					</div>
 					<div class="ds-field">
@@ -2578,6 +2578,7 @@
 						<div id="tipCertDomains" class="ds-tip-source" hidden>
 							<p>通配符证书只覆盖一级子域，例如 <code>*.example.com</code> 不包含 example.com 本身；如需同时覆盖，请把 example.com 和 *.example.com 都填写。</p>
 							<p>域名必须由所选 DNS 解析条目的服务商管理，且该服务商的凭据需要具备 DNS 记录读写权限。CNAME 委托给其他服务商的情况请确保最终 TXT 记录可被管理。</p>
+							<p>LiteSSL 单张证书最多支持 25 个域名，通配符按一个域名计算。</p>
 						</div>
 					</div>
 					<div class="ds-field ds-field-span2">
@@ -4785,6 +4786,9 @@
 				return label + "：证书域名重复：" + domain + "。";
 			}
 			seen[lower] = true;
+		}
+		if (preset && preset.max_domains > 0 && domains.length > preset.max_domains) {
+			return label + "：该 CA 的单张证书最多支持 " + preset.max_domains + " 个域名（当前 " + domains.length + " 个）。";
 		}
 		var entry = findDnsEntryInConfig(cfg, task.dns_entry_id);
 		if (!entry) {

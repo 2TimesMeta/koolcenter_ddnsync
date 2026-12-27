@@ -1,5 +1,12 @@
 KoolCenter DDNSync Changelog
 ============================
+0.4.1
+    - 新增 LiteSSL（亚数 TrustAsia）免费 CA 预设：免费支持通配符与多域名，生产 ACME 目录 https://acme.litessl.com/acme/v2/directory，必须使用 EAB
+    - 移除 ZeroSSL 兼容预设：ZeroSSL 免费计划自 2027-01-01 起不再包含通配符（网页端/REST API 当日执行，ACME 限制预计 2027 年 Q1 晚些时候执行）
+    - LiteSSL 单张证书最多 25 个域名；配置保存与页面均按 CA 元数据校验上限
+    - 页面 CA/EAB/证书域名说明补充 LiteSSL、EAB 生成与 IP 白名单提示；补充 Playwright 回归
+    - 更新 aarch64 与 armv7 内核、页面、文档与离线包元数据
+    - 使用启用 EAB 的本地 Pebble 验证 kid/HMAC 账户注册及根域/通配符证书签发；0.4.1 已部署到 TX-AX6000，目标机 CA 预设为 4 个且不含 ZeroSSL
 0.4.0
     - 新增“证书”标签页与免费通配符证书自动申请/续期；支持 Let's Encrypt、Google Trust Services（EAB）、ZeroSSL（兼容）与自定义 ACME 目录
     - 支持全部 21 家 DNS 服务商的 TXT 挑战管理（Callback 除外）；Namecheap 与 Dynadot 新增证书用 API 凭据模式
