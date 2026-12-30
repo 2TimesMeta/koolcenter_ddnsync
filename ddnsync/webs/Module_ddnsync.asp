@@ -1673,29 +1673,6 @@
 }
 .ds-cert-expiry.is-warn { color: var(--mc-warn); }
 .ds-cert-expiry.is-error { color: var(--mc-err); }
-.ds-cert-paths {
-	margin-top: 7px;
-	padding: 7px 9px;
-	border: 1px solid var(--mc-border);
-	border-radius: var(--mc-radius-sm);
-	background: var(--mc-surface);
-	color: var(--mc-subtext);
-	font-size: 11px;
-	line-height: 1.65;
-	word-break: break-word;
-}
-.ds-cert-paths code {
-	padding: 1px 4px;
-	border-radius: 3px;
-	background: var(--mc-code-bg);
-	color: var(--mc-code-text);
-	font-family: Consolas, "Microsoft YaHei", monospace;
-	font-size: 10.8px;
-	overflow-wrap: anywhere;
-}
-.ds-cert-path-row { display: flex; flex-wrap: wrap; gap: 4px; margin-top: 3px; }
-.ds-cert-path-row:first-child { margin-top: 0; }
-.ds-cert-path-label { color: var(--mc-muted); }
 
 .ds-pill {
 	display: inline-flex;
@@ -2176,6 +2153,7 @@
 																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipDnsPanel" aria-label="查看解析条目说明" aria-expanded="false" aria-controls="dsTip">?</button>
 																</div>
 																<div id="tipDnsPanel" class="ds-tip-source" hidden>每个条目使用一组服务商凭据，可同时管理 IPv4 与 IPv6 域名。</div>
+																<div class="ds-hint">编辑或添加条目后点击确定会自动保存并生效。</div>
 															</div>
 															<button type="button" id="btnAddDns" class="mc-btn mc-btn-primary mc-btn-sm" disabled="disabled">添加条目</button>
 														</div>
@@ -2285,10 +2263,10 @@
 																	<div class="ds-panel-title">证书任务</div>
 																	<button type="button" class="ds-tip-btn" data-ds-tip-target="tipCertPanel" aria-label="查看证书任务说明" aria-expanded="false" aria-controls="dsTip">?</button>
 																</div>
-																<div class="ds-hint">通过 DNS-01 自动申请与续期，只输出证书文件，不修改路由器管理 HTTPS。</div>
+																<div class="ds-hint">通过 DNS-01 自动申请与续期；签发后可下载 tar.gz 证书包，不修改路由器管理 HTTPS。</div>
 																<div id="tipCertPanel" class="ds-tip-source" hidden>
 																	<p>每个证书任务选择一个 ACME CA、一组域名和一个 DNS 解析条目。签发与续期时，DDNSync 会调用该条目的 DNS 服务商 API 写入并清理 <code>_acme-challenge</code> TXT 记录。</p>
-																	<p>服务启用且任务开启自动续期时，内核会自动申请缺失证书，并在证书到期前约三分之一有效期时续期。证书文件保存在每个任务自己的目录中；不会部署到路由器管理页面的 HTTPS，也不会修改已有的 Let's Encrypt 证书。</p>
+																	<p>服务启用且任务开启自动续期时，内核会自动申请缺失证书，并在证书到期前约三分之一有效期时续期。证书文件按域名分组保存；签发后可在任务卡片下载 tar.gz 证书包（包含私钥），不会部署到路由器管理页面的 HTTPS，也不会修改已有的 Let's Encrypt 证书。</p>
 																	<p>支持通配符域名。任务引用的 DNS 条目必须使用能够管理这些域名的凭据；Namecheap 与 Dynadot 需要先在该 DNS 条目中填写 API 凭据。</p>
 																</div>
 															</div>
@@ -2306,7 +2284,7 @@
 												</div>
 											</div>
 
-											<div class="ds-footer-actions">
+											<div id="saveFooter" class="ds-footer-actions">
 													<button type="button" id="btnSaveBottom" class="mc-btn mc-btn-primary js-save">保存配置</button>
 											</div>
 										</div>
@@ -2671,6 +2649,7 @@
 	var statusTimer = null;
 	var authWarned = false;
 	var dirty = false;
+	var formDirty = false;
 	var saveInFlight = false;
 	var applyInFlight = false;
 	var updateInFlight = false;
@@ -2683,6 +2662,7 @@
 	var certStatusTimer = null;
 	var certEditState = null;
 	var certRequestInFlight = {};
+	var certDownloadInFlight = {};
 	var booted = false;
 	var editState = null;
 	var logState = { timer: null, wait: false, onDone: null, startedAt: 0, generation: 0 };
@@ -3216,6 +3196,7 @@
 		} else {
 			stopCertStatusPolling();
 		}
+		updateSaveButtonVisibility();
 	}
 
 	function onSettingsTabKeydown(e) {
@@ -3361,6 +3342,7 @@
 				configLoaded = true;
 				configExists = data.exists === true;
 				dirty = false;
+				formDirty = false;
 				clearBootFailure("config");
 				renderAll();
 				if (activeSettingsTab === "cert") {
@@ -3372,6 +3354,7 @@
 				config = null;
 				configLoaded = false;
 				dirty = false;
+				formDirty = false;
 				setBootFailure("config", "配置读取失败：" + errorText(data, "配置读取失败") + "。请确认插件安装完整后刷新页面重试。");
 				renderAll();
 				done(false);
@@ -3621,6 +3604,10 @@
 	function renderAll() {
 		renderBasic();
 		renderWebhook();
+		renderDataViews();
+	}
+
+	function renderDataViews() {
 		renderDnsList();
 		renderCertList();
 		renderHeroSummary();
@@ -3713,6 +3700,12 @@
 		updateCertificateActionButtons();
 		updateCertServiceNotice();
 		updateCertStatusNotice();
+		updateSaveButtonVisibility();
+	}
+
+	function updateSaveButtonVisibility() {
+		var hidden = activeSettingsTab === "dns" || activeSettingsTab === "cert";
+		$("#btnSaveTop, #saveFooter").toggleClass("mc-hidden", hidden);
 	}
 
 	function markDirty() {
@@ -3720,6 +3713,7 @@
 			return;
 		}
 		dirty = true;
+		formDirty = true;
 		updateDirtyUI();
 	}
 
@@ -4087,6 +4081,7 @@
 				(task.enabled !== false ? ' checked="checked"' : '') +
 				' /><span class="mc-slider"></span></span></label>';
 			html += '<button type="button" class="mc-btn mc-btn-sm" data-cert-request="' + i + '">立即申请/续期</button>';
+			html += '<button type="button" class="mc-btn mc-btn-sm" data-cert-download="' + i + '">下载 tar.gz</button>';
 			html += '<button type="button" class="mc-btn mc-btn-sm" data-cert-edit="' + i + '">编辑</button>';
 			html += '<button type="button" class="mc-btn mc-btn-sm mc-btn-quiet ds-danger" data-cert-delete="' + i + '">删除</button>';
 			html += '</div>';
@@ -4126,21 +4121,6 @@
 					html += '<div class="ds-status-time">' + esc(timeParts.join(" · ")) + '</div>';
 				}
 			}
-			if (status &&
-				(Number(status.not_after) > 0 || Number(status.last_success_at) > 0) &&
-				(status.output_dir || status.fullchain_path || status.privkey_path)) {
-				html += '<div class="ds-cert-paths">';
-				if (status.output_dir) {
-					html += '<div class="ds-cert-path-row"><span class="ds-cert-path-label">证书目录</span><code>' + esc(status.output_dir) + '</code></div>';
-				}
-				if (status.fullchain_path) {
-					html += '<div class="ds-cert-path-row"><span class="ds-cert-path-label">完整链</span><code>' + esc(status.fullchain_path) + '</code></div>';
-				}
-				if (status.privkey_path) {
-					html += '<div class="ds-cert-path-row"><span class="ds-cert-path-label">私钥</span><code>' + esc(status.privkey_path) + '</code></div>';
-				}
-				html += '</div>';
-			}
 			html += '</div>';
 		}
 		$list.html(html);
@@ -4170,7 +4150,7 @@
 				if (locked) {
 					reason = "配置正在保存或应用";
 				} else if (dirty) {
-					reason = "请先点击“保存配置”";
+					reason = "请先保存未提交的基础设置或 Webhook 修改";
 				} else if (!serviceReady) {
 					reason = "请先启用并启动 DDNSync 服务";
 				} else if (!task) {
@@ -4178,7 +4158,7 @@
 				} else if (!task.enabled) {
 					reason = "请先启用该证书任务";
 				} else if (!id) {
-					reason = "请先保存配置";
+					reason = "请先保存证书任务";
 				} else if (issuing) {
 					reason = "证书正在申请中";
 				} else if (inFlight) {
@@ -4188,6 +4168,38 @@
 			$button.prop("disabled", disabled)
 				.attr("title", reason || "立即向 CA 申请或续期一次证书")
 				.text((inFlight || issuing) ? "申请中…" : "立即申请/续期");
+		});
+		$("[data-cert-download]").each(function () {
+			var $button = $(this);
+			var index = parseInt($button.attr("data-cert-download"), 10);
+			var task = (configLoaded && config && config.certificates instanceof Array && !isNaN(index))
+				? config.certificates[index]
+				: null;
+			var id = task && task.id ? String(task.id) : "";
+			if (id && certDownloadInFlight[id] && (Date.now() - certDownloadInFlight[id]) > 45000) {
+				delete certDownloadInFlight[id];
+			}
+			var inFlight = !!(id && certDownloadInFlight[id]);
+			var status = id ? certificateStatusEntry(id) : null;
+			var hasCertificate = !!(status && (Number(status.not_after) > 0 || Number(status.last_success_at) > 0));
+			var disabled = locked || !task || !id || !hasCertificate || inFlight;
+			var reason = "";
+			if (disabled) {
+				if (locked) {
+					reason = "配置正在保存或应用";
+				} else if (!task) {
+					reason = "证书任务不存在，请刷新页面";
+				} else if (!id) {
+					reason = "请先保存证书任务";
+				} else if (!hasCertificate) {
+					reason = "尚未签发证书";
+				} else if (inFlight) {
+					reason = "正在生成证书包";
+				}
+			}
+			$button.prop("disabled", disabled)
+				.attr("title", reason || "下载 tar.gz 证书包（包含私钥）")
+				.text(inFlight ? "打包中…" : "下载 tar.gz");
 		});
 	}
 
@@ -4966,6 +4978,30 @@
 		return "";
 	}
 
+	function validateDnsAndCertificates(payload) {
+		if (!(payload.dns instanceof Array)) {
+			payload.dns = [];
+		}
+		for (var i = 0; i < payload.dns.length; i++) {
+			var entry = payload.dns[i];
+			var name = isObject(entry) && entry.name ? String(entry.name) : "未命名条目";
+			var label = "DNS 条目 " + (i + 1) + "（" + name + "）";
+			var err = validateEntryForSave(entry, label);
+			if (err) {
+				throw err;
+			}
+		}
+		if (!(payload.certificates instanceof Array)) {
+			payload.certificates = [];
+		}
+		for (var ci = 0; ci < payload.certificates.length; ci++) {
+			var certErr = validateCertificateTaskForSave(payload.certificates[ci], ci, payload);
+			if (certErr) {
+				throw certErr;
+			}
+		}
+	}
+
 	function buildConfigPayload() {
 		var interval = parseBoundedInt($("#intervalSecs").val(), 1, 36000);
 		if (interval === null) {
@@ -5005,27 +5041,7 @@
 		payload.log_level = logLevel;
 		payload.log_max_kb = logMaxKb;
 		payload.log_keep = logKeep;
-		if (!(payload.dns instanceof Array)) {
-			payload.dns = [];
-		}
-		for (var i = 0; i < payload.dns.length; i++) {
-			var entry = payload.dns[i];
-			var name = isObject(entry) && entry.name ? String(entry.name) : "未命名条目";
-			var label = "DNS 条目 " + (i + 1) + "（" + name + "）";
-			var err = validateEntryForSave(entry, label);
-			if (err) {
-				throw err;
-			}
-		}
-		if (!(payload.certificates instanceof Array)) {
-			payload.certificates = [];
-		}
-		for (var ci = 0; ci < payload.certificates.length; ci++) {
-			var certErr = validateCertificateTaskForSave(payload.certificates[ci], ci, payload);
-			if (certErr) {
-				throw certErr;
-			}
-		}
+		validateDnsAndCertificates(payload);
 		if (!isObject(payload.webhook)) {
 			payload.webhook = {};
 		}
@@ -5041,12 +5057,24 @@
 		return payload;
 	}
 
+	function buildItemSavePayload() {
+		if (!isObject(config)) {
+			throw "配置尚未加载，无法保存。";
+		}
+		var payload = cloneValue(config);
+		payload.version = 1;
+		validateDnsAndCertificates(payload);
+		return payload;
+	}
+
 	function encodeBase64Url(text) {
 		var utf8 = unescape(encodeURIComponent(String(text)));
 		return window.btoa(utf8).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 	}
 
-	function saveConfig() {
+	function saveConfig(options) {
+		options = isObject(options) ? options : {};
+		var itemsOnly = options.itemsOnly === true;
 		if (!configLoaded) {
 			showToast("配置尚未加载，无法保存。", "error");
 			return;
@@ -5060,7 +5088,7 @@
 		}
 		var payload;
 		try {
-			payload = buildConfigPayload();
+			payload = itemsOnly ? buildItemSavePayload() : buildConfigPayload();
 		} catch (err) {
 			var message = String(err);
 			activateSettingsTab(settingsTabForErrorMessage(message), false);
@@ -5077,6 +5105,7 @@
 		saveInFlight = true;
 		updateDirtyUI();
 		var hasCertTasks = payload.certificates instanceof Array && payload.certificates.length > 0;
+		var itemSuccessMessage = typeof options.successMessage === "string" ? options.successMessage : "";
 		apiRequest("config_set_b64", encoded, null, function (result) {
 			var data = apiData(result, "配置保存失败");
 			if (!data.ok) {
@@ -5085,17 +5114,28 @@
 				showToast(errorText(data, "配置保存失败"), "error");
 				return;
 			}
-			var savedText = data.reloaded ? "配置已保存，内核已热重载。" : "配置已保存。";
-			if (data.reloaded && hasCertTasks) {
-				savedText += "证书任务将在后台检查。";
+			var savedText;
+			if (itemSuccessMessage) {
+				savedText = itemSuccessMessage + (data.reloaded ? "，内核已热重载。" : "。");
+			} else {
+				savedText = data.reloaded ? "配置已保存，内核已热重载。" : "配置已保存。";
+				if (data.reloaded && hasCertTasks) {
+					savedText += "证书任务将在后台检查。";
+				}
 			}
 			showToast(savedText, "ok");
 			reloadConfigAfterSave(function (ok, reloadError) {
 				saveInFlight = false;
 				if (ok) {
-					dirty = false;
 					configExists = true;
-					renderAll();
+					if (itemsOnly) {
+						dirty = formDirty;
+						renderDataViews();
+					} else {
+						dirty = false;
+						formDirty = false;
+						renderAll();
+					}
 					if (data.reloaded) {
 						scheduleStatusRefresh(1000);
 					}
@@ -5681,7 +5721,7 @@
 		renderDnsList();
 		renderHeroSummary();
 		updateDirtyUI();
-		showToast(wasEdit ? "条目已更新，请点击“保存配置”提交。" : "已添加条目，请点击“保存配置”提交。", "info", 3000);
+		saveConfig({ itemsOnly: true, successMessage: wasEdit ? "DNS 条目已更新" : "DNS 条目已添加" });
 	}
 
 	function deleteDnsEntry(index) {
@@ -5693,7 +5733,7 @@
 		}
 		var entry = config.dns[index];
 		var name = entry && entry.name ? String(entry.name) : ("条目 " + (index + 1));
-		askConfirm("确定删除 DNS 条目“" + name + "”吗？删除后还需要点击“保存配置”才会生效。", function () {
+		askConfirm("确定删除 DNS 条目“" + name + "”吗？删除后将立即保存并生效。", function () {
 			if (!configLoaded || !config || !(config.dns instanceof Array) || index < 0 || index >= config.dns.length) {
 				return;
 			}
@@ -5702,7 +5742,7 @@
 			renderDnsList();
 			renderHeroSummary();
 			updateDirtyUI();
-			showToast("已删除条目，请点击“保存配置”提交。", "info", 3500);
+			saveConfig({ itemsOnly: true, successMessage: "DNS 条目已删除" });
 		}, null, {
 			title: "删除条目",
 			okText: "删除",
@@ -5998,6 +6038,11 @@
 		if (!certEditState) {
 			return;
 		}
+		if (certEditState.index >= 0 && certEditState.baseline &&
+			certFormSnapshot() === certEditState.baseline) {
+			closeCertModalNow();
+			return;
+		}
 		var task = readCertTaskFromForm();
 		var labelIndex = certEditState.index >= 0
 			? certEditState.index
@@ -6020,9 +6065,7 @@
 		dirty = true;
 		renderCertList();
 		updateDirtyUI();
-		showToast(wasEdit
-			? "证书任务已更新，请点击“保存配置”提交。"
-			: "已添加证书任务，请点击“保存配置”提交。", "info", 3500);
+		saveConfig({ itemsOnly: true, successMessage: wasEdit ? "证书任务已更新" : "证书任务已添加" });
 	}
 
 	function deleteCertTask(index) {
@@ -6034,7 +6077,7 @@
 		}
 		var task = config.certificates[index];
 		var name = certificateTaskDisplayName(task, index);
-		askConfirm("确定删除证书任务“" + name + "”吗？删除后还需要点击“保存配置”才会生效。已生成的证书文件与已注册的 ACME 账户不会自动删除，其他服务仍可继续使用这些文件。", function () {
+		askConfirm("确定删除证书任务“" + name + "”吗？删除后将立即保存并生效。已生成的证书文件与已注册的 ACME 账户不会自动删除，其他服务仍可继续使用这些文件。", function () {
 			if (!configLoaded || !config || !(config.certificates instanceof Array) ||
 				index < 0 || index >= config.certificates.length) {
 				return;
@@ -6043,7 +6086,7 @@
 			dirty = true;
 			renderCertList();
 			updateDirtyUI();
-			showToast("已删除证书任务，请点击“保存配置”提交。", "info", 3500);
+			saveConfig({ itemsOnly: true, successMessage: "证书任务已删除" });
 		}, null, {
 			title: "删除证书任务",
 			okText: "删除",
@@ -6060,15 +6103,15 @@
 			return;
 		}
 		if (dirty) {
-			showToast("请先点击“保存配置”，再申请或续期证书。", "warn");
+			showToast("请先保存未提交的基础设置或 Webhook 修改，再申请或续期证书。", "warn");
 			return;
 		}
 		if (!task.enabled) {
-			showToast("该证书任务已停用，请先启用并保存配置。", "warn");
+			showToast("该证书任务已停用，请先启用该任务。", "warn");
 			return;
 		}
 		if (!task.id) {
-			showToast("请先保存配置，再申请证书。", "warn");
+			showToast("请先保存证书任务，再申请证书。", "warn");
 			return;
 		}
 		if (!certificateServiceReady()) {
@@ -6098,6 +6141,59 @@
 				updateDirtyUI();
 				showToast(errorText(data, "证书申请请求失败"), "error");
 			}
+		});
+	}
+
+	function triggerCertificateDownload(filename, archiveBase64) {
+		var text = String(archiveBase64 || "").replace(/\s+/g, "");
+		var binary = window.atob(text);
+		var bytes = new Uint8Array(binary.length);
+		for (var i = 0; i < binary.length; i++) {
+			bytes[i] = binary.charCodeAt(i);
+		}
+		var blob = new Blob([bytes], { type: "application/gzip" });
+		var url = URL.createObjectURL(blob);
+		var link = document.createElement("a");
+		link.href = url;
+		link.download = String(filename || "certificate.tar.gz").replace(/[\/\\]/g, "_");
+		link.style.display = "none";
+		document.body.appendChild(link);
+		link.click();
+		document.body.removeChild(link);
+		setTimeout(function () {
+			URL.revokeObjectURL(url);
+		}, 1000);
+	}
+
+	function requestCertificateDownload(index) {
+		if (!configLoaded || !config || !(config.certificates instanceof Array)) {
+			return;
+		}
+		var task = config.certificates[index];
+		if (!task || !task.id) {
+			showToast("请先保存证书任务，再下载证书包。", "warn");
+			return;
+		}
+		if (certDownloadInFlight[task.id]) {
+			return;
+		}
+		certDownloadInFlight[task.id] = Date.now();
+		updateDirtyUI();
+		apiRequest("cert_download", task.id, null, function (result) {
+			delete certDownloadInFlight[task.id];
+			var data = apiData(result, "证书下载失败");
+			if (!data.ok || !data.archive_b64) {
+				updateDirtyUI();
+				showToast(errorText(data, "证书下载失败"), "error");
+				return;
+			}
+			try {
+				triggerCertificateDownload(data.filename || ("certificate-" + task.id + ".tar.gz"), data.archive_b64);
+				showToast("证书压缩包已开始下载。", "ok", 3000);
+			} catch (e) {
+				showToast("证书下载失败：浏览器无法生成文件。", "error");
+			}
+			updateDirtyUI();
 		});
 	}
 
@@ -6431,6 +6527,15 @@
 				openCertModal(index);
 			}
 		});
+		$("#certList").on("click", "[data-cert-download]", function () {
+			if ($(this).prop("disabled")) {
+				return;
+			}
+			var index = parseInt($(this).attr("data-cert-download"), 10);
+			if (!isNaN(index)) {
+				requestCertificateDownload(index);
+			}
+		});
 		$("#certList").on("click", "[data-cert-delete]", function () {
 			if ($(this).prop("disabled")) {
 				return;
@@ -6456,7 +6561,7 @@
 			dirty = true;
 			renderCertList();
 			updateDirtyUI();
-			showToast(enabled ? "证书任务已启用，请点击“保存配置”提交。" : "证书任务已暂停，请点击“保存配置”提交。", "info", 3000);
+			saveConfig({ itemsOnly: true, successMessage: enabled ? "证书任务已启用" : "证书任务已暂停" });
 		});
 		$("#btnWebhookTest").on("click", testWebhook);
 		$("#dnsList").on("click", "[data-entry-edit]", function () {
@@ -6494,9 +6599,11 @@
 			renderDnsList();
 			renderHeroSummary();
 			updateDirtyUI();
-			showToast(enabled ? "条目已启用，请点击“保存配置”提交。" : "条目已暂停，请点击“保存配置”提交。", "info", 3000);
+			saveConfig({ itemsOnly: true, successMessage: enabled ? "DNS 条目已启用" : "DNS 条目已暂停" });
 		});
-		$(".js-save").on("click", saveConfig);
+		$(".js-save").on("click", function () {
+			saveConfig();
+		});
 		$(".js-update").on("click", updateNow);
 		$("#btnLogTop").on("click", function () {
 			startLog(false, null);
