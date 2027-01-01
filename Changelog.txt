@@ -1,11 +1,15 @@
 KoolCenter DDNSync Changelog
 ============================
-未发布
+0.4.2
+    - 内核兼容 Linux < 4.11 旧内核（修复华硕经典 HND AX/AC 机型 Linux 4.1 与 QCA RT-AX89X Linux 4.4 上因 Zig 0.17 `statx` 导致 `config init` / `config set` / `run` 报 `error.Unexpected` 退出的问题）
+    - 修复插件在线升级时 `ks_app_install.sh` 清理 `/tmp/ddnsync*` 误删运行目录和 Unix socket 的问题：运行目录迁移至 `/var/run/ddnsync`，锁文件迁移至 `/var/lock/ddnsync.lock`
+    - 加固 `install.sh` / `uninstall.sh`：先校验架构二进制并原子替换赋权后再初始化配置；卸载彻底清理 `/var/run/ddnsync`、`/var/lock/ddnsync.lock`、旧 `/tmp/ddnsync*` 及 `softcenter_module_ddnsync_md5`
+    - 皮肤与主题适配优化：移除 `#app #tabMenu.submenuBlock:empty` 归零规则，修复 TUF（TUF-BE6500）与 ZenWiFi BD4 皮肤下主面板顶部出现 120px 空白错位的问题；补充 `sc_skin` 规范化（`TX→TS`、默认回退 `ASUSWRT`）
     - 证书任务改为按主域名外层目录与任务 ID 子目录存储；旧的扁平证书目录会在检查、写入或下载时自动迁移
     - 证书卡片不再显示服务器文件路径，新增“下载 tar.gz”按钮（包含证书与私钥），由 cert_download 桥接接口按需生成
     - DNS 解析与证书标签隐藏全局保存按钮；条目与证书任务的添加、编辑、删除和启停会自动保存并热重载，基础设置与 Webhook 仍使用保存按钮
     - DNS/证书自动保存只提交对应条目或任务数据，不连带提交基础设置与 Webhook 的未保存表单；自动保存后保留这些表单与未保存修改提示
-    - 更新内核（新增 cert download 命令）、桥接脚本、页面与文档
+    - 更新 aarch64 与 armv7 静态内核（v0.4.2，含 Cloudflare 类型校验与 `cert download`）、桥接脚本、页面与文档
 0.4.1
     - 新增 LiteSSL（亚数 TrustAsia）免费 CA 预设：免费支持通配符与多域名，生产 ACME 目录 https://acme.litessl.com/acme/v2/directory，必须使用 EAB
     - 移除 ZeroSSL 兼容预设：ZeroSSL 免费计划自 2027-01-01 起不再包含通配符（网页端/REST API 当日执行，ACME 限制预计 2027 年 Q1 晚些时候执行）

@@ -7,13 +7,14 @@ alias echo_date='echo 【$(TZ=UTC-8 date -R +%Y年%m月%d日\ %X)】:'
 CONF_DIR=/koolshare/configs/ddnsync
 CONF_FILE=${CONF_DIR}/config.json
 LOG_FILE=/tmp/upload/ddnsync_log.txt
-RT_DIR=/tmp/ddnsync_rt
+RT_DIR=/var/run/ddnsync
 BIN=/koolshare/bin/ddnsync
-LOCK_FILE=/tmp/ddnsync.lock
+LOCK_FILE=/var/lock/ddnsync.lock
 BASH=${0##*/}
 ARGS=$@
 
 set_lock(){
+	mkdir -p /var/lock
 	exec 999>${LOCK_FILE}
 	flock -n 999 || {
 		http_response "$ACTION"
@@ -27,7 +28,8 @@ unset_lock(){
 }
 
 ensure_config(){
-	mkdir -p "${CONF_DIR}" "${RT_DIR}" /tmp/upload
+	mkdir -p "${CONF_DIR}" "${RT_DIR}" /tmp/upload /var/lock
+	chmod 700 "${CONF_DIR}" "${RT_DIR}" 2>/dev/null
 	if [ ! -f "${CONF_FILE}" ]; then
 		"${BIN}" config init --config "${CONF_FILE}" >/dev/null 2>&1
 		if [ ! -f "${CONF_FILE}" ]; then
@@ -104,6 +106,8 @@ close_dg_process(){
 		fi
 		rm -rf /koolshare/perp/ddnsync
 		killall ddnsync >/dev/null 2>&1
+		usleep 200000 2>/dev/null || sleep 1
+		dg_process=$(pidof ddnsync)
 		if [ -n "${dg_process}" ]; then
 			kill -9 ${dg_process} >/dev/null 2>&1
 		fi

@@ -1064,8 +1064,7 @@
 
 
 /* ==================== DDNSync 页面补充样式 ==================== */
-/* 软件中心的 #tabMenu 为空时，submenuBlock 的 -140px 上边距会把整页内容拉到视口外。 */
-#app #tabMenu.submenuBlock:empty { margin-top: 0 !important; margin-bottom: 0 !important; }
+/* 保留 softcenter.css 中 .submenuBlock 的负上边距，确保 TUF/ROG/TS/BD4 等皮肤主面板与左侧菜单齐平。 */
 #versionBadge #versionText { margin-left: 3px; }
 
 /* 弹窗、遮罩与通知统一使用当前 KoolCenter 皮肤主题；同时让原生控件跟随深浅色。 */
@@ -3122,12 +3121,25 @@
 		return [parseInt(match[1], 10), parseInt(match[2], 10), parseInt(match[3], 10)];
 	}
 
+	function normalizeSkin(app) {
+		var raw = (app.getAttribute("skin") || "").trim().toUpperCase();
+		if (raw === "TX") {
+			raw = "TS";
+		}
+		if (raw === "ASUSWRT" || raw === "ROG" || raw === "TS" || raw === "TUF") {
+			app.setAttribute("skin", raw);
+		} else {
+			app.setAttribute("skin", "ASUSWRT");
+		}
+	}
+
 	function applyThemeContrast() {
 		try {
 			var app = document.getElementById("app");
 			if (!app) {
 				return;
 			}
+			normalizeSkin(app);
 			var $app = $(app);
 			$app.removeClass("mc-ui-light");
 			if (window.parent && window.parent.webWrapper) {
